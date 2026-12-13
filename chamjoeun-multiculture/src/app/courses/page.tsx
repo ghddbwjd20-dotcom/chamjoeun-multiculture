@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { courses } from "@/lib/data";
 import { PageHeading } from "@/components/page-heading";
+import { commerceData } from "@/lib/commerce-schema";
 export default async function Page({
   searchParams,
 }: {
@@ -34,19 +35,30 @@ export default async function Page({
                 key={c.id}
                 className="course-card"
               >
+                {c.slug === "korean-culture-reading" && (
+                  <img
+                    className="commerce-card-image"
+                    src="/images/korean-culture-course.svg"
+                    alt="한국 문화 읽기 온라인 과정 안내"
+                  />
+                )}
                 <span className="badge">{c.category}</span>
                 <h2>{c.title}</h2>
                 <p>{c.summary}</p>
                 <div className="course-meta">
                   <span>
-                    {c.instructor || "강사 안내 준비 중"} · {c.lesson_count}개
-                    차시
+                    {c.instructor || "강사 안내 준비 중"} ·{" "}
+                    {commerceData(c.commerce).plannedLessons || c.lesson_count}
+                    개 차시
                   </span>
                   <span>{c.duration_days}일</span>
                 </div>
                 <div className="course-price">
                   {c.price === 0 ? "무료" : `${c.price.toLocaleString()}원`}
                 </div>
+                {c.price > 0 && !commerceData(c.commerce).saleEnabled && (
+                  <span className="badge">판매 준비 중</span>
+                )}
               </Link>
             ))}
           </div>

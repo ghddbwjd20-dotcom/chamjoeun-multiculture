@@ -14,6 +14,10 @@ export default async function Page() {
   return (
     <>
       <h2 className="section-title">발급문서·양식 관리</h2>
+      <p className="alert">
+        수료증은 기본 샘플 양식으로 시작합니다. 아래에서 제목, 발급기관, 문구와 직인을 변경할 수 있습니다.
+        저장한 양식은 이후 발급하는 문서에 적용됩니다.
+      </p>
       <div className="split">
         {templates.map((t) => (
           <section className="info-card" key={t.id}>
@@ -65,7 +69,7 @@ export default async function Page() {
                   name="active"
                   defaultChecked={t.active}
                 />
-                <span>확정된 양식으로 발급 허용</span>
+                <span>현재 양식으로 발급 허용</span>
               </label>
             </ActionForm>
           </section>

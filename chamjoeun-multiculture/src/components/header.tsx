@@ -11,7 +11,7 @@ export async function Header() {
       <div className="utility">
         <div className="container">
           <span>외국인의 안정적인 정착과 교육을 지원하는 전문기관</span>
-          <div>
+          <div data-cms-off>
             {user ? (
               <>
                 <Link href="/classroom">나의 강의실</Link>

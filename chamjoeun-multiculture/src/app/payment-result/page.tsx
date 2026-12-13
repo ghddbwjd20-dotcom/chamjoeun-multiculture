@@ -1,12 +1,23 @@
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
+import { currentUser } from "@/lib/auth";
+import { query } from "@/lib/db";
+import { z } from "zod";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; orderId?: string }>;
 }) {
-  const status = (await searchParams).status;
-  const success = status === "success";
+  const { status, orderId } = await searchParams;
+  const user = await currentUser();
+  const [order] =
+    user && z.uuid().safeParse(orderId).success
+      ? await query(
+          "SELECT status,course_title,amount,payment_mode FROM orders WHERE id=$1 AND user_id=$2",
+          [orderId, user.id],
+        )
+      : [];
+  const success = status === "success" && order?.status === "paid";
   return (
     <>
       <PageHeading
@@ -23,6 +34,14 @@ export default async function Page({
         }
       />
       <div className="container content">
+        {success && (
+          <p>
+            {order.course_title} · {order.amount.toLocaleString()}원
+            {order.payment_mode === "test"
+              ? " · 테스트 결제 (실제 청구 없음)"
+              : ""}
+          </p>
+        )}
         <div className="actions">
           <Link
             href={success ? "/classroom" : "/mypage"}

@@ -12,6 +12,7 @@ import {
 } from "@/lib/progress";
 const schema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("start"), lessonId: z.uuid() }),
+  z.object({ kind: z.literal("begin"), sessionId: z.uuid() }),
   z.object({
     kind: z.literal("ping"),
     sessionId: z.uuid(),
@@ -78,6 +79,13 @@ export async function POST(request: NextRequest) {
     );
     const s = rows[0];
     if (!s) return null;
+    if (data.kind === "begin") {
+      await client.query(
+        "INSERT INTO lesson_starts(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING",
+        [user.id, s.lesson_id],
+      );
+      return { began: true };
+    }
     const elapsed = (Date.now() - new Date(s.last_ping_at).getTime()) / 1000;
     const interval = acceptInterval(
       Number(s.last_position),

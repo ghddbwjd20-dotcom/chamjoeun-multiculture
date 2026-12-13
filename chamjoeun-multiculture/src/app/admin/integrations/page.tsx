@@ -5,6 +5,7 @@ import {
   sendingEnabled,
 } from "@/lib/delivery-policy";
 import { storageConfigured } from "@/lib/storage";
+import { paymentConfiguration } from "@/lib/commerce-schema";
 
 export default async function Page() {
   const workers = await query(
@@ -21,11 +22,7 @@ export default async function Page() {
     ],
     [
       "토스페이먼츠",
-      Boolean(
-        process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY &&
-        process.env.TOSS_SECRET_KEY &&
-        process.env.TOSS_WEBHOOK_TOKEN,
-      ),
+      paymentConfiguration().configured && !!process.env.TOSS_WEBHOOK_TOKEN,
     ],
     ...["GOOGLE", "NAVER", "KAKAO"].map(
       (provider) =>

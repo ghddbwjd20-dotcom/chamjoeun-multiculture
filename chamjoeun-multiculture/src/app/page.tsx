@@ -1,23 +1,12 @@
-import { contactSettings } from "@/lib/site-settings";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Monitor, Phone, MapPin } from "lucide-react";
-import { detailedPrograms, values } from "@/lib/content";
-import { query } from "@/lib/db";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { detailedPrograms } from "@/lib/content";
 import { HomeIntro } from "@/components/home-intro";
 import { Reveal } from "@/components/reveal";
 import { LmsShowcase } from "@/components/lms-showcase";
-import { NewsTabs, type NewsItem } from "@/components/news-tabs";
 import { Partners } from "@/components/partners";
 import "@/components/home-continuation.css";
 export default async function Home() {
-  const contact = await contactSettings();
-  const posts = await query(
-    "SELECT id,title,category,created_at FROM posts WHERE published=true AND deleted_at IS NULL ORDER BY pinned DESC,created_at DESC LIMIT 40",
-  );
-  const news = posts.map((p) => ({
-    ...p,
-    created_at: new Date(p.created_at).toISOString(),
-  })) as NewsItem[];
   return (
     <>
       <HomeIntro />
@@ -101,138 +90,10 @@ export default async function Home() {
             </Reveal>
           </div>
         </section>
-        <section className="vision-compact" id="vision">
-          <div className="container">
-            <Reveal className="vision-layout">
-              <div>
-                <span className="eyebrow">OUR PHILOSOPHY</span>
-                <h2>
-                  서로 다른 가능성이
-                  <br />
-                  함께 빛나는 사회.
-                </h2>
-                <Link href="/about#philosophy" className="text-link">
-                  설립이념 자세히 보기 <ArrowUpRight size={17} />
-                </Link>
-              </div>
-              <div>
-                <blockquote>
-                  “우리 모두 각자가 가진 능력과 개성을 발휘하여,
-                  <br />
-                  원하는 분야의 꿈과 미래를 만들어 나가면 좋겠습니다.”
-                </blockquote>
-                <p>
-                  경험과 능력, 문화적 배경의 차이를 존중합니다. 교육으로
-                  가능성을 발견하고,
-                  <br />그 가능성이 학습과 취업, 사회참여로 이어지도록 돕습니다.
-                </p>
-                <div className="value-chips">
-                  {values.map((v) => (
-                    <span key={v.title}>{v.title}</span>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-        <section className="section home-news-section" id="news">
-          <div className="container">
-            <Reveal className="section-heading">
-              <div>
-                <span className="eyebrow">NEWS & STORIES</span>
-                <h2>참조은다문화의 오늘.</h2>
-              </div>
-              <Link href="/news" className="text-link">
-                기관소식 전체 보기 <ArrowUpRight size={17} />
-              </Link>
-            </Reveal>
-            <Reveal className="home-news-grid">
-              <NewsTabs posts={news} />
-              <div className="news-feature-links">
-                <Link href="/news?category=행사사진" className="news-feature">
-                  <img
-                    src="/images/consultation-space.jpg"
-                    alt=""
-                    loading="lazy"
-                  />
-                  <span>
-                    <small>GALLERY</small>
-                    <b>행사·교육 이야기</b>
-                    <em>현장의 소식과 활동을 만납니다.</em>
-                  </span>
-                  <ArrowUpRight />
-                </Link>
-                <Link href="/courses" className="news-feature education">
-                  <span>
-                    <small>LEARNING JOURNEY</small>
-                    <b>새로운 배움의 시작</b>
-                    <em>교육과정부터 나의 강의실까지.</em>
-                  </span>
-                  <Monitor size={50} />
-                  <ArrowUpRight />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-        </section>
         <section className="partners-section">
           <div className="container">
             <Reveal>
               <Partners />
-            </Reveal>
-          </div>
-        </section>
-        <section className="editorial-contact" id="contact">
-          <div className="container">
-            <Reveal className="editorial-contact-layout">
-              <div>
-                <span className="eyebrow">LET’S CONNECT</span>
-                <h2>
-                  당신의 다음 시작을
-                  <br />
-                  함께 이야기합니다.
-                </h2>
-                <p>
-                  교육 상담, 정착지원, 사업제휴와 도서납품까지.
-                  <br />
-                  필요한 내용을 남겨주시면 안내해 드리겠습니다.
-                </p>
-                <Link className="button primary" href="/contact">
-                  교육·사업제휴 문의 <ArrowUpRight size={17} />
-                </Link>
-              </div>
-              <div className="contact-directory">
-                <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>
-                  <Phone size={22} />
-                  <span>
-                    대표전화<strong>{contact.phone}</strong>
-                  </span>
-                  <ArrowUpRight size={20} />
-                </a>
-                {contact.mobile && (
-                  <a href={`tel:${contact.mobile.replace(/[^+\d]/g, "")}`}>
-                    <Phone size={22} />
-                    <span>
-                      휴대전화<strong>{contact.mobile}</strong>
-                    </span>
-                    <ArrowUpRight size={20} />
-                  </a>
-                )}
-                <a href={`mailto:${contact.email}`}>
-                  <span className="directory-symbol">@</span>
-                  <span>
-                    이메일<strong>{contact.email}</strong>
-                  </span>
-                  <ArrowUpRight size={20} />
-                </a>
-                <Link href="/about#visit">
-                  <MapPin size={22} />
-                  <span>
-                    오시는 길<strong>{contact.address}</strong>
-                  </span>
-                  <ArrowUpRight size={20} />
-                </Link>
-              </div>
             </Reveal>
           </div>
         </section>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { query } from "@/lib/db";
 import { storageConfigured } from "@/lib/storage";
 import { VideoUpload } from "@/components/video-upload";
+import { AdminStatus } from "@/components/admin-status";
 export default async function Page() {
   const list = await query(
     "SELECT l.*,c.title course_title,j.id job_id,j.status job_status,j.stage,j.error FROM lessons l JOIN courses c ON c.id=l.course_id LEFT JOIN LATERAL(SELECT * FROM video_jobs WHERE lesson_id=l.id ORDER BY created_at DESC LIMIT 1) j ON true ORDER BY c.created_at DESC,l.position",
@@ -32,9 +33,8 @@ export default async function Page() {
       <div className="stack" style={{ marginTop: 30 }}>
         {list.map((l) => (
           <section className="info-card" key={l.id}>
-            <span className="badge">
-              {l.video_status} {l.stage ? `· ${l.stage}` : ""}
-            </span>
+            <AdminStatus value={l.video_status} />
+            {l.stage && <p className="muted">처리 단계: {l.stage}</p>}
             <h3 style={{ marginTop: 15 }}>
               {l.course_title} / {l.position}. {l.title}
             </h3>

@@ -435,43 +435,43 @@
   display: block;
   max-height: 75vh;
 }
-body:has(.reference-home) .utility {
+body .utility {
   display: none;
 }
-body:has(.reference-home) .header-main {
+body .header-main {
   width: min(1480px, calc(100% - 120px));
-  height: 72px;
+  height: 64px;
   position: relative;
   gap: 30px;
 }
-body:has(.reference-home) .brand img {
+body .brand img {
   width: 35px;
   height: 35px;
 }
-body:has(.reference-home) .brand-name {
+body .brand-name {
   font-size: 18px;
   letter-spacing: -0.7px;
   color: #20272e;
 }
-body:has(.reference-home) .brand small {
+body .brand small {
   display: none;
 }
-body:has(.reference-home) .navigation-shell {
+body .navigation-shell {
   gap: 26px;
   flex: 1;
   justify-content: flex-end;
 }
-body:has(.reference-home) .desktop-nav {
-  gap: 27px;
-  font-size: 12px;
+body .desktop-nav {
+  gap: 24px;
+  font-size: 17px;
   font-weight: 650;
   margin-inline: auto;
 }
-body:has(.reference-home) .desktop-nav > a {
-  min-height: 72px;
+body .desktop-nav > a {
+  min-height: 64px;
   white-space: nowrap;
 }
-body:has(.reference-home) .nav-inquiry-button {
+body .nav-inquiry-button {
   border-radius: 25px;
   background: #073c69;
   color: white;
@@ -484,7 +484,7 @@ body:has(.reference-home) .nav-inquiry-button {
 .ref-nav-tools {
   display: none;
 }
-body:has(.reference-home) .ref-nav-tools {
+body .ref-nav-tools {
   display: flex;
   align-items: center;
   gap: 19px;
@@ -503,21 +503,21 @@ body:has(.reference-home) .ref-nav-tools {
   align-items: center;
   color: #596775;
 }
-body:has(.reference-home) .all-menu-button {
+body .all-menu-button {
   display: none;
 }
 @media (min-width: 1101px) {
-  body:has(.reference-home) .navigation-shell {
+  body .navigation-shell {
     position: static;
     flex: 0 0 auto;
   }
-  body:has(.reference-home) .desktop-nav {
+  body .desktop-nav {
     position: absolute;
     left: 50%;
     top: 0;
     transform: translateX(-50%);
     margin: 0;
-    height: 72px;
+    height: 64px;
   }
 }
 @media (min-width: 1800px) {
@@ -536,14 +536,14 @@ body:has(.reference-home) .all-menu-button {
 }
 @media (max-width: 1350px) {
   .ref-container,
-  body:has(.reference-home) .header-main {
+  body .header-main {
     width: calc(100% - 64px);
   }
-  body:has(.reference-home) .desktop-nav {
+  body .desktop-nav {
     gap: 18px;
-    font-size: 11px;
+    font-size: 17px;
   }
-  body:has(.reference-home) .navigation-shell {
+  body .navigation-shell {
     gap: 18px;
   }
   .ref-nav-tools {
@@ -582,15 +582,15 @@ body:has(.reference-home) .all-menu-button {
   }
 }
 @media (max-width: 1100px) {
-  body:has(.reference-home) .desktop-nav {
+  body .desktop-nav {
     display: none;
   }
-  body:has(.reference-home) .all-menu-button {
+  body .all-menu-button {
     display: flex;
     border: 0;
     padding: 0;
   }
-  body:has(.reference-home) .all-menu-button > span {
+  body .all-menu-button > span {
     display: none;
   }
   .ref-hero {
@@ -651,28 +651,28 @@ body:has(.reference-home) .all-menu-button {
 }
 @media (max-width: 760px) {
   .ref-container,
-  body:has(.reference-home) .header-main {
+  body .header-main {
     width: calc(100% - 40px);
   }
-  body:has(.reference-home) .header-main {
+  body .header-main {
     height: 64px;
     gap: 10px;
   }
-  body:has(.reference-home) .brand-name {
+  body .brand-name {
     font-size: 16px;
   }
-  body:has(.reference-home) .brand img {
+  body .brand img {
     width: 30px;
     height: 30px;
   }
-  body:has(.reference-home) .navigation-shell {
+  body .navigation-shell {
     gap: 15px;
   }
   .ref-nav-tools .ref-language,
   .ref-nav-tools .ref-search {
     display: none;
   }
-  body:has(.reference-home) .nav-inquiry-button {
+  body .nav-inquiry-button {
     padding: 7px 12px;
     min-height: 32px;
     font-size: 11px;
@@ -857,5 +857,24 @@ body:has(.reference-home) .all-menu-button {
   }
   .ref-program-card:hover {
     transform: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  body .site-header .desktop-nav {
+    display: none;
+  }
+  body .site-header .all-menu-button {
+    display: flex;
+    border: 0;
+    padding: 0;
+  }
+  body .site-header .all-menu-button > span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  body .site-header .header-main {
+    height: 60px;
   }
 }

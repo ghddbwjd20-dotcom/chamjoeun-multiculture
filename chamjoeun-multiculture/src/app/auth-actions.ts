@@ -120,7 +120,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!(await rateLimit(`login:${email}`, 10)))
     return { error: "로그인 시도가 많습니다. 15분 후 다시 시도해 주세요." };
   const [user] = await query(
-    "SELECT id,password_hash,email_verified_at FROM users WHERE email=$1 AND deleted_at IS NULL",
+    "SELECT id,password_hash,email_verified_at,role FROM users WHERE email=$1 AND deleted_at IS NULL AND (review_expires_at IS NULL OR review_expires_at>now())",
     [email],
   );
   if (
@@ -134,7 +134,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!user.email_verified_at)
     return { error: "이메일 인증을 먼저 완료해 주세요." };
   await createSession(user.id, form.get("remember") === "on");
-  redirect("/classroom");
+  redirect(user.role === "admin" ? "/admin" : "/classroom");
 }
 export async function logout() {
   const jar = await cookies();

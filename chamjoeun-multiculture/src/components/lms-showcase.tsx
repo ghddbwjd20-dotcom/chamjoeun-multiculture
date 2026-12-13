@@ -85,6 +85,8 @@ export function LmsShowcase() {
         ))}
       </div>
       <div
+        key={at}
+        data-cms-id={`lms-panel-${at}`}
         className="lms-stage"
         id="lms-showcase-panel"
         role="tabpanel"
@@ -206,7 +208,7 @@ export function LmsShowcase() {
           <button onClick={() => move(-1)} aria-label="이전 학습 기능">
             <ChevronLeft size={20} />
           </button>
-          <span>0{at + 1} / 04</span>
+          <span data-cms-off>0{at + 1} / 04</span>
           <button onClick={() => move(1)} aria-label="다음 학습 기능">
             <ChevronRight size={20} />
           </button>

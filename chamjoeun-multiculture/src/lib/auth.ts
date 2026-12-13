@@ -14,7 +14,7 @@ export async function currentUser(): Promise<User | null> {
   const token = (await cookies()).get("cj_session")?.value;
   if (!token) return null;
   const rows = await query<User>(
-    "SELECT u.id,u.name,u.email,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.deleted_at IS NULL",
+    "SELECT u.id,u.name,u.email,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.deleted_at IS NULL AND (u.review_expires_at IS NULL OR u.review_expires_at>now())",
     [digest(token)],
   );
   return rows[0] ?? null;

@@ -8,7 +8,7 @@ export async function Footer() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <h2>{contact.name}</h2>
+          <h2>{contact.legalName || contact.name}</h2>
           <p>외국인의 안정적인 정착과 교육을 지원하는 전문기관</p>
           <p>{contact.address}</p>
           {contact.representative && <p>대표자명 {contact.representative}</p>}
@@ -61,6 +61,7 @@ export async function Footer() {
         <div>
           <Link href="/terms">이용약관</Link>
           <Link href="/privacy">개인정보처리방침</Link>
+          <Link href="/refund">취소·환불 안내</Link>
         </div>
       </div>
     </footer>

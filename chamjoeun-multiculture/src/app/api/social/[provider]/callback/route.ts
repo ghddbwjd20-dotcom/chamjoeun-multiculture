@@ -58,7 +58,7 @@ export async function GET(
           new URL("/forgot-password?mode=verify", base),
         );
       await createSession(account.id);
-      return NextResponse.redirect(new URL("/classroom", base));
+      return NextResponse.redirect(new URL(account.role === "admin" ? "/admin" : "/classroom", base));
     }
     if (identity.email) {
       const [existing] = await query(

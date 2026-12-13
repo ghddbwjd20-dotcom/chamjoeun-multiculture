@@ -26,6 +26,7 @@ export async function saveContact(
       address: z.string().min(5).max(200),
       privacyOfficer: z.string().min(2).max(30),
       representative: z.string().trim().max(60).optional(),
+      legalName: z.string().trim().max(100).optional(),
       businessNumber: z
         .string()
         .trim()

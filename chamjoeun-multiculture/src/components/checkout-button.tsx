@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createCheckout } from "@/app/payment-actions";
+import { policyVersion } from "@/lib/commerce-schema";
 type TossWindow = Window & {
   TossPayments?: (key: string) => {
     payment: (options: { customerKey: string }) => {
@@ -8,19 +9,83 @@ type TossWindow = Window & {
     };
   };
 };
-export function CheckoutButton({ courseId }: { courseId: string }) {
+export function CheckoutButton({
+  courseId,
+  amount,
+  disabledReason,
+}: {
+  courseId: string;
+  amount: number;
+  disabledReason?: string;
+}) {
+  const [terms, setTerms] = useState(false),
+    [refund, setRefund] = useState(false),
+    [digital, setDigital] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
     <div style={{ marginTop: 25 }}>
+      <fieldset className="purchase-consents">
+        <legend>구매 전 확인 (필수)</legend>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={terms}
+            onChange={(e) => setTerms(e.target.checked)}
+          />
+          <span>
+            상품 내용·금액·수강기간 및{" "}
+            <a href="/terms" target="_blank" rel="noopener noreferrer">
+              이용약관
+            </a>
+            을 확인했습니다.
+          </span>
+        </label>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={refund}
+            onChange={(e) => setRefund(e.target.checked)}
+          />
+          <span>
+            <a href="/refund" target="_blank" rel="noopener noreferrer">
+              취소·환불 기준
+            </a>
+            과 신청 방법을 확인했습니다.
+          </span>
+        </label>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={digital}
+            onChange={(e) => setDigital(e.target.checked)}
+          />
+          <span>
+            결제 승인 후 디지털콘텐츠가 즉시 제공되며, 재생을 시작한 차시의
+            청약철회가 제한될 수 있음을 확인했습니다. 무료 맛보기와 미제공 부분
+            및 법정 환불 권리는 보장됩니다.
+          </span>
+        </label>
+      </fieldset>
+      {disabledReason && (
+        <p className="alert" role="status">
+          {disabledReason}
+        </p>
+      )}
       <button
         className="button primary"
-        disabled={busy}
+        disabled={busy || !!disabledReason || !terms || !refund || !digital}
         onClick={async () => {
           setBusy(true);
           setError("");
           try {
-            const result = await createCheckout(courseId);
+            const result = await createCheckout(courseId, {
+              terms,
+              refund,
+              digital,
+              version: policyVersion,
+              amount,
+            });
             if ("error" in result) {
               setError(result.error ?? "결제 준비 중입니다.");
               return;
@@ -43,7 +108,7 @@ export function CheckoutButton({ courseId }: { courseId: string }) {
               orderId: result.orderId,
               orderName: result.title,
               successUrl: `${result.base}/api/payments/confirm`,
-              failUrl: `${result.base}/payment-result?status=failed`,
+              failUrl: `${result.base}/api/payments/fail`,
               customerEmail: result.email,
               customerName: result.name,
             });
@@ -56,7 +121,7 @@ export function CheckoutButton({ courseId }: { courseId: string }) {
           }
         }}
       >
-        {busy ? "결제 준비 중…" : "카드결제·수강신청"}
+        {busy ? "결제 준비 중…" : `${amount.toLocaleString()}원 카드결제`}
       </button>
       {error && (
         <p className="alert error" role="alert" style={{ marginTop: 15 }}>

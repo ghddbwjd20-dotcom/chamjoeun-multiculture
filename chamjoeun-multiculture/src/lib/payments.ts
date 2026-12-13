@@ -1,5 +1,6 @@
 import { query, transaction } from "@/lib/db";
 import { notifyMember } from "@/lib/delivery";
+import { paymentConfiguration } from "@/lib/commerce-schema";
 function authorization() {
   const secret = process.env.TOSS_SECRET_KEY;
   if (!secret) throw new Error("결제 연동 설정이 필요합니다.");
@@ -36,13 +37,19 @@ export async function confirmPayment(
   if (!order || order.amount !== amount)
     throw new Error("주문 또는 결제금액을 확인할 수 없습니다.");
   if (order.status === "paid") return;
+  if (order.payment_mode !== paymentConfiguration().mode)
+    throw new Error("주문과 결제 환경이 일치하지 않습니다.");
   if (order.status === "cancelled") throw new Error("취소된 주문입니다.");
   if (order.payment_key && order.payment_key !== paymentKey)
     throw new Error("결제 정보가 일치하지 않습니다.");
-  await query(
-    "UPDATE orders SET payment_key=$1 WHERE id=$2 AND payment_key IS NULL",
+  const bound = await query(
+    "UPDATE orders SET payment_key=$1 WHERE id=$2 AND (payment_key IS NULL OR payment_key=$1) AND status IN ('pending','failed') RETURNING id",
     [paymentKey, orderId],
   );
+  if (!bound.length)
+    throw new Error(
+      "처리 중인 결제 정보가 변경되었습니다. 결제내역을 확인해 주세요.",
+    );
   const result = await toss(
     "/payments/confirm",
     { paymentKey, orderId, amount },
@@ -50,11 +57,21 @@ export async function confirmPayment(
   );
   if (
     result.orderId !== orderId ||
+    result.paymentKey !== paymentKey ||
+    result.currency !== "KRW" ||
     result.totalAmount !== amount ||
     result.status !== "DONE"
   )
     throw new Error("결제 승인 정보가 일치하지 않습니다.");
   await grantPaidOrder(orderId, paymentKey, amount);
+  if (
+    typeof result.receipt?.url === "string" &&
+    /^https:\/\//.test(result.receipt.url)
+  )
+    await query("UPDATE orders SET receipt_url=$1 WHERE id=$2", [
+      result.receipt.url,
+      orderId,
+    ]);
 }
 async function grantPaidOrder(
   orderId: string,
@@ -62,6 +79,15 @@ async function grantPaidOrder(
   amount: number,
 ) {
   await transaction(async (c) => {
+    const [identity] = (
+      await c.query("SELECT user_id,course_id FROM orders WHERE id=$1", [
+        orderId,
+      ])
+    ).rows;
+    if (!identity) throw new Error("주문을 찾을 수 없습니다.");
+    await c.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+      `checkout:${identity.user_id}:${identity.course_id}`,
+    ]);
     const r = await c.query(
       "SELECT o.*,c.duration_days FROM orders o JOIN courses c ON c.id=o.course_id WHERE o.id=$1 FOR UPDATE OF o",
       [orderId],
@@ -96,14 +122,31 @@ async function grantPaidOrder(
 export async function reconcilePayment(orderId: string) {
   const [o] = await query("SELECT * FROM orders WHERE id=$1", [orderId]);
   if (!o?.payment_key) throw new Error("결제키가 아직 접수되지 않았습니다.");
+  if (o.payment_mode !== paymentConfiguration().mode)
+    throw new Error("주문과 결제 환경이 일치하지 않습니다.");
   const result = await toss(`/payments/${encodeURIComponent(o.payment_key)}`);
   if (result.orderId !== orderId || result.totalAmount !== o.amount)
     throw new Error("조회된 결제 정보가 일치하지 않습니다.");
   if (result.status === "DONE")
     await grantPaidOrder(orderId, o.payment_key, o.amount);
-  else if (result.status === "CANCELED")
+  else if (["CANCELED", "PARTIAL_CANCELED"].includes(result.status))
     await transaction(async (c) => {
-      await c.query("UPDATE orders SET status='cancelled' WHERE id=$1", [
+      const refunded = o.amount - Number(result.balanceAmount);
+      if (
+        !Number.isSafeInteger(refunded) ||
+        refunded < 0 ||
+        refunded > o.amount
+      )
+        throw new Error("환불 금액을 확인할 수 없습니다.");
+      await c.query(
+        "UPDATE orders SET status='cancelled',refunded_amount=$2 WHERE id=$1",
+        [orderId, refunded],
+      );
+      await c.query(
+        "UPDATE refund_requests SET status='completed',response=$2,updated_at=now() WHERE order_id=$1",
+        [orderId, `PG에서 ${refunded.toLocaleString()}원 환불을 확인했습니다.`],
+      );
+      await c.query("UPDATE refunds SET status='completed' WHERE order_id=$1", [
         orderId,
       ]);
       await c.query(
@@ -117,40 +160,73 @@ export async function cancelPayment(
   orderId: string,
   actorId: string,
   reason: string,
+  amount?: number,
 ) {
   const [o] = await query("SELECT * FROM orders WHERE id=$1", [orderId]);
   if (o?.status === "cancelled") return;
   if (!o || o.status !== "paid" || !o.payment_key)
     throw new Error("승인 완료된 결제만 전체취소할 수 있습니다.");
-  const [refund] = await query(
-    "INSERT INTO refunds(order_id,reason,requested_by) VALUES($1,$2,$3) ON CONFLICT(order_id) DO UPDATE SET reason=EXCLUDED.reason RETURNING id",
-    [orderId, reason, actorId],
+  if (o.payment_mode !== paymentConfiguration().mode)
+    throw new Error("주문과 결제 환경이 일치하지 않습니다.");
+  const cancelAmount = amount ?? o.amount;
+  if (
+    !Number.isSafeInteger(cancelAmount) ||
+    cancelAmount < 1 ||
+    cancelAmount > o.amount - o.refunded_amount
+  )
+    throw new Error("환불 가능한 잔액을 확인해 주세요.");
+  await query(
+    "INSERT INTO refunds(order_id,reason,requested_by,amount) VALUES($1,$2,$3,$4) ON CONFLICT(order_id) DO NOTHING",
+    [orderId, reason, actorId, cancelAmount],
   );
+  const [refund] = await query("SELECT * FROM refunds WHERE order_id=$1", [
+    orderId,
+  ]);
+  if (refund.amount !== cancelAmount)
+    throw new Error(
+      "기존 환불 시도와 금액이 다릅니다. PG 상태를 조회한 뒤 기관에 확인해 주세요.",
+    );
   const result = await toss(
     `/payments/${encodeURIComponent(o.payment_key)}/cancel`,
-    { cancelReason: reason },
+    { cancelReason: refund.reason, cancelAmount },
     `refund-${refund.id}`,
   );
-  if (result.status !== "CANCELED")
+  if (
+    !["CANCELED", "PARTIAL_CANCELED"].includes(result.status) ||
+    result.orderId !== orderId ||
+    result.totalAmount !== o.amount ||
+    result.balanceAmount !== o.amount - o.refunded_amount - cancelAmount
+  )
     throw new Error("전체취소 결과를 확인해야 합니다.");
   await transaction(async (c) => {
-    await c.query("UPDATE orders SET status='cancelled' WHERE id=$1", [
-      orderId,
-    ]);
+    await c.query(
+      "UPDATE orders SET status='cancelled',refunded_amount=$2 WHERE id=$1",
+      [orderId, o.refunded_amount + cancelAmount],
+    );
     await c.query("UPDATE refunds SET status='completed' WHERE order_id=$1", [
       orderId,
     ]);
+    await c.query(
+      "UPDATE refund_requests SET status='completed',response=$2,updated_at=now() WHERE order_id=$1",
+      [
+        orderId,
+        `${cancelAmount.toLocaleString()}원 환불을 처리했습니다. 카드사 반영에는 추가 시간이 걸릴 수 있습니다.`,
+      ],
+    );
     await c.query(
       "UPDATE enrollments SET status='cancelled' WHERE user_id=$1 AND course_id=$2",
       [o.user_id, o.course_id],
     );
     await c.query(
-      "INSERT INTO audit_logs(actor_id,action,entity_id,detail) VALUES($1,'결제 전체취소',$2,$3)",
-      [actorId, orderId, JSON.stringify({ reason })],
+      "INSERT INTO audit_logs(actor_id,action,entity_id,detail) VALUES($1,'결제 환불',$2,$3)",
+      [actorId, orderId, JSON.stringify({ reason, amount: cancelAmount })],
     );
     await c.query(
-      "INSERT INTO notifications(user_id,title,body,href) VALUES($1,'결제 전체취소','전체취소가 확인되어 해당 수강권한이 종료되었습니다.','/mypage')",
-      [o.user_id],
+      "INSERT INTO notifications(user_id,title,body,href) VALUES($1,'환불 처리 완료',$2,'/mypage')",
+      [
+        o.user_id,
+        `${cancelAmount.toLocaleString()}원 환불이 확인되어 해당 과정의 수강권한이 종료되었습니다.`,
+      ],
     );
   });
 }

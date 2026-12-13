@@ -11,6 +11,7 @@ export type Course = {
   duration_days: number;
   completion_threshold: number;
   status: string;
+  commerce?: unknown;
   lesson_count?: string;
 };
 export async function courses(search = "") {

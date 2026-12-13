@@ -1,4 +1,6 @@
 import { query } from "@/lib/db";
+import Link from "next/link";
+import { GraduationCap, Video, Newspaper, MessageSquare } from "lucide-react";
 export default async function Page() {
   const [s] = await query(
     `SELECT (SELECT count(*) FROM users) members,(SELECT count(*) FROM courses) courses,(SELECT count(*) FROM enrollments WHERE status<>'cancelled') enrollments,(SELECT count(*) FROM inquiries WHERE status='received') inquiries`,
@@ -10,15 +12,51 @@ export default async function Page() {
     <>
       <div className="stat-grid">
         {[
-          ["가입 회원", s.members],
-          ["교육과정", s.courses],
-          ["수강신청", s.enrollments],
-          ["미답변 문의", s.inquiries],
-        ].map(([label, value]) => (
-          <div className="stat-card" key={label}>
+          ["가입 회원", s.members, "/admin/members"],
+          ["교육과정", s.courses, "/admin/courses"],
+          ["수강신청", s.enrollments, "/admin/members"],
+          ["미답변 문의", s.inquiries, "/admin/inquiries"],
+        ].map(([label, value, href]) => (
+          <Link className="stat-card" key={label} href={href}>
             <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
+            <strong>{Number(value).toLocaleString("ko-KR")}</strong>
+            <small>상세 내역 보기</small>
+          </Link>
+        ))}
+      </div>
+      <h2 className="section-title">자주 하는 작업</h2>
+      <div className="admin-quick-grid">
+        {[
+          {
+            href: "/admin/courses",
+            title: "교육과정 등록",
+            text: "과정 정보와 차시 구성",
+            icon: GraduationCap,
+          },
+          {
+            href: "/admin/videos",
+            title: "강의 영상 업로드",
+            text: "영상 등록과 변환 상태 확인",
+            icon: Video,
+          },
+          {
+            href: "/admin/posts/new",
+            title: "기관소식 작성",
+            text: "공지·사업소식·업무협약 등록",
+            icon: Newspaper,
+          },
+          {
+            href: "/admin/inquiries",
+            title: "문의 답변",
+            text: "접수된 문의 확인과 답변",
+            icon: MessageSquare,
+          },
+        ].map(({ href, title, text, icon: Icon }) => (
+          <Link className="admin-quick-link" href={href} key={href}>
+            <Icon size={23} />
+            <strong>{title}</strong>
+            <span>{text}</span>
+          </Link>
         ))}
       </div>
       <h2 className="section-title">최근 운영 기록</h2>
@@ -48,12 +86,11 @@ export default async function Page() {
           </table>
         </div>
       ) : (
-        <p className="muted">아직 운영 기록이 없습니다.</p>
+        <div className="admin-empty">
+          아직 운영 기록이 없습니다. 관리 작업을 진행하면 이곳에서 확인할 수
+          있습니다.
+        </div>
       )}
-      <div className="not-ready">
-        현재 개발된 관리 메뉴입니다. 결제·문서 발급·알림·영상 업로드 관리는 다음
-        개발 범위에 포함됩니다.
-      </div>
     </>
   );
 }

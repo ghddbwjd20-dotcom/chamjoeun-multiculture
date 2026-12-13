@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/form";
 import { manualComplete } from "../actions";
 import Link from "next/link";
 import { z } from "zod";
+import { AdminStatus } from "@/components/admin-status";
 export default async function Page({
   searchParams,
 }: {
@@ -136,7 +137,7 @@ export default async function Page({
       <div className="stack">
         {list.slice(0, 30).map((e) => (
           <div className="info-card" key={e.id}>
-            <span className="badge">{e.status}</span>
+            <AdminStatus value={e.status} />
             <h3 style={{ marginTop: 12 }}>{e.title}</h3>
             <p>
               {e.name} · {e.email}

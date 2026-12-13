@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
 export function SitePromotions({
   items,
 }: {
@@ -13,6 +14,8 @@ export function SitePromotions({
     href: string;
   }[];
 }) {
+  const pathname = usePathname();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const [dismissed, setDismissed] = useState<string[]>([]),
     [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -26,15 +29,17 @@ export function SitePromotions({
     (i) => i.kind === "popup" && !dismissed.includes(i.id),
   );
   useEffect(() => {
-    if (ready && popup && !dialog.current?.open) dialog.current?.showModal();
+    if (!isAdmin && ready && popup && !dialog.current?.open)
+      dialog.current?.showModal();
     if (!popup && dialog.current?.open) dialog.current.close();
-  }, [ready, popup]);
+  }, [ready, popup, isAdmin]);
   function close(id: string) {
     const next = [...dismissed, id];
     setDismissed(next);
     sessionStorage.setItem("cj-dismissed-promotions", JSON.stringify(next));
     dialog.current?.close();
   }
+  if (isAdmin) return null;
   return (
     <>
       {items

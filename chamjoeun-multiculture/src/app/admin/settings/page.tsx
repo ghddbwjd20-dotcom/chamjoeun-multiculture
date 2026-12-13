@@ -15,6 +15,7 @@ export default async function Page() {
           <h3>기관 기본정보</h3>
           <ActionForm action={saveContact} label="기관정보 저장">
             {[
+              ["legalName", "사업자등록증상 법인·상호명"],
               ["name", "기관명"],
               ["phone", "대표전화"],
               ["mobile", "추가 연락처 (휴대전화)"],

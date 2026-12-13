@@ -162,6 +162,12 @@ export function Player({
     };
     const onEnded = () => void ping(true);
     const onPlay = () => {
+      if (session && !renewing)
+        void fetch("/api/watch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "begin", sessionId: session }),
+        }).catch(() => {});
       if (!renewing) void ping(false);
     };
     const saveBeforeLeaving = () =>

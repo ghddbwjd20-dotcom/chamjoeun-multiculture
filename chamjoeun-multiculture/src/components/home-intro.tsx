@@ -17,9 +17,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import "./home-intro.css";
 
-const socinet = "https://www.socinet.go.kr/soci/main/main.jsp?MENU_TYPE=S_TOP_SY";
+const socinet =
+  "https://www.socinet.go.kr/soci/main/main.jsp?MENU_TYPE=S_TOP_SY";
 
 const slides = [
   {
@@ -158,7 +158,7 @@ export function HomeIntro() {
   const trigger = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    setAuto(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setAuto(!new URLSearchParams(location.search).has("cms-editor") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
   useEffect(() => {
     if (!auto || hover || videoOpen) return;
@@ -269,7 +269,7 @@ export function HomeIntro() {
               </div>
             </div>
             <span className="ref-card-rule" />
-            <div aria-live="polite">
+            <div key={index} aria-live="polite" data-cms-id={`story-${index}`}>
               <h2>{slide.title}</h2>
               <p>{slide.description}</p>
             </div>

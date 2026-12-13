@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       p.data.amount,
     );
     return NextResponse.redirect(
-      new URL("/payment-result?status=success", base),
+      new URL(`/payment-result?status=success&orderId=${p.data.orderId}`, base),
     );
   } catch {
     return NextResponse.redirect(

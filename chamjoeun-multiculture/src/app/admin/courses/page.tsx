@@ -33,7 +33,7 @@ export default async function Page() {
           </div>
         ) : (
           <p className="muted">
-            등록한 과정이 없습니다. 오른쪽에서 첫 과정을 등록하세요.
+            등록한 과정이 없습니다. 새 과정 등록 양식에서 첫 과정을 등록하세요.
           </p>
         )}
       </section>

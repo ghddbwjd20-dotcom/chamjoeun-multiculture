@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { CheckoutButton } from "@/components/checkout-button";
+import { commerceData } from "@/lib/commerce-schema";
+import { courseSaleReadiness } from "@/lib/commerce";
+import { RefundPolicy } from "@/components/refund-policy";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import type { Course } from "@/lib/data";
@@ -18,8 +20,9 @@ export default async function Page({
     [slug],
   );
   if (!c) notFound();
-  const refundPolicy =
-    c.price > 0 ? (await contactSettings()).refundPolicy : undefined;
+  const contact = await contactSettings();
+  const commerce = commerceData(c.commerce);
+  const readiness = await courseSaleReadiness(c.id, c.commerce);
   const lessons = await query(
     "SELECT id,title,duration_seconds FROM lessons WHERE course_id=$1 ORDER BY position",
     [c.id],
@@ -33,8 +36,55 @@ export default async function Page({
       />
       <div className="container content detail-grid">
         <div className="prose">
+          {c.slug === "korean-culture-reading" && (
+            <>
+              <img
+                className="commerce-cover"
+                src="/images/korean-culture-course.svg"
+                alt="한국 문화 읽기 · 예비 한국어교원과 다문화 사회 전문가를 위한 온라인 과정"
+              />
+              <section className="commerce-preview">
+                <h2>무료 소개·맛보기</h2>
+                <video
+                  src="/api/previews/korean-culture"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label="한국 문화 읽기 무료 소개 영상"
+                />
+                <p>소개·맛보기 영상이며 유료 본강의 차시가 아닙니다.</p>
+              </section>
+            </>
+          )}
           <h2>과정 소개</h2>
           <p style={{ whiteSpace: "pre-wrap" }}>{c.description || c.summary}</p>
+          {c.price > 0 && (
+            <dl className="commerce-facts">
+              <dt>수강 대상</dt>
+              <dd>{commerce.audience || "상품 소개 참고"}</dd>
+              <dt>강의 구성</dt>
+              <dd>
+                총 {commerce.plannedLessons || lessons.length}차시{" "}
+                {commerce.lessonMinutes
+                  ? `· 차시당 약 ${commerce.lessonMinutes}분`
+                  : ""}
+              </dd>
+              <dt>수강기간</dt>
+              <dd>결제 승인 후 {c.duration_days}일</dd>
+              <dt>교재 안내</dt>
+              <dd>{commerce.materials || "별도 교재 안내 없음"}</dd>
+              <dt>수료증</dt>
+              <dd>{commerce.certificate || "수료 기준 충족 시 제공"}</dd>
+              <dt>제공 방법</dt>
+              <dd>{commerce.delivery}</dd>
+            </dl>
+          )}
+          {c.price > 0 && !readiness.enabled && (
+            <p className="alert">
+              판매 준비 중입니다. 본강의 등록과 결제 연결이 완료되기 전에는
+              결제할 수 없습니다. 현재 안내된 구성은 제공 예정 구성입니다.
+            </p>
+          )}
           {c.slug === "development-sample" && (
             <section style={{ margin: "30px 0" }}>
               <h2>샘플 영상 미리보기</h2>
@@ -85,12 +135,7 @@ export default async function Page({
                 로그인 후 결제하면 나의 강의실에서 수강할 수 있습니다. 수강
                 기간은 결제일부터 {c.duration_days}일입니다.
               </p>
-              {refundPolicy && (
-                <section>
-                  <h2>취소·환불 안내</h2>
-                  <p style={{ whiteSpace: "pre-wrap" }}>{refundPolicy}</p>
-                </section>
-              )}
+              <RefundPolicy contact={contact} />
             </>
           )}
         </div>
@@ -102,11 +147,13 @@ export default async function Page({
           <p>
             강사: {c.instructor || "안내 준비 중"}
             <br />
-            수강기간: 신청 후 {c.duration_days}일<br />총 {lessons.length}개
-            차시
+            수강기간: 결제 승인 후 {c.duration_days}일<br />총{" "}
+            {commerce.plannedLessons || lessons.length}개 차시
           </p>
           {c.price > 0 ? (
-            <CheckoutButton courseId={c.id} />
+            <Link href={`/checkout/${c.id}`} className="button primary">
+              주문서·구매 안내 확인
+            </Link>
           ) : (
             <ActionForm
               action={enroll}

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { query } from "@/lib/db";
 import type { Course } from "@/lib/data";
 import { CourseForm } from "@/components/course-form";
+import { CourseCommerceForm } from "@/components/course-commerce-form";
 import { ActionForm } from "@/components/form";
 import {
   addLesson,
@@ -44,6 +45,7 @@ export default async function Page({
       <details className="info-card">
         <summary>과정 정보 수정 · 공개 / 보관</summary>
         <CourseForm course={c} />
+        <CourseCommerceForm id={c.id} value={c.commerce} />
         {c.status === "draft" && !lessons.length && (
           <ActionForm action={deleteDraftCourse} label="작성 중 과정 삭제">
             <input name="id" type="hidden" value={id} />

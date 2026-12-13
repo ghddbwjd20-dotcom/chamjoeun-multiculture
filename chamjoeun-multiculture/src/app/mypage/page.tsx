@@ -1,3 +1,4 @@
+import { logout } from "@/app/auth-actions";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
@@ -28,10 +29,14 @@ export default async function Page() {
       />
       <div className="container content">
         <nav className="section-links">
+          <form action={logout}>
+            <button className="text-link">로그아웃</button>
+          </form>
           <Link href="/notifications">내 알림</Link>
           <Link href="/classroom">나의 강의실</Link>
           <a href="#profile">회원정보</a>
           <a href="#payments">결제내역</a>
+          <Link href="/mypage/refunds">환불 신청·내역</Link>
           <Link href="/mypage/inquiries">내 문의</Link>
           <a href="#account-security">계정 관리</a>
         </nav>
@@ -111,6 +116,7 @@ export default async function Page() {
                     <th>과정</th>
                     <th>결제금액</th>
                     <th>상태</th>
+                    <th>결제 환경·환불·영수증</th>
                     <th>일시</th>
                   </tr>
                 </thead>
@@ -126,12 +132,29 @@ export default async function Page() {
                             pending: "결제 대기",
                             paid: "결제 완료",
                             failed: "실패",
-                            cancelled: "전체취소",
+                            cancelled: "취소·환불 완료",
                           }[
                             o.status as
                               "pending" | "paid" | "failed" | "cancelled"
                           ]
                         }
+                      </td>
+                      <td>
+                        {o.payment_mode === "test" && <span>테스트 결제 </span>}
+                        {o.refunded_amount > 0 && (
+                          <span>
+                            환불 {o.refunded_amount.toLocaleString()}원{" "}
+                          </span>
+                        )}
+                        {o.receipt_url && (
+                          <a
+                            href={o.receipt_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            영수증
+                          </a>
+                        )}
                       </td>
                       <td>
                         {new Date(o.created_at).toLocaleDateString("ko-KR", {
@@ -149,8 +172,8 @@ export default async function Page() {
               있습니다.
             </div>
           )}
-          <Link href="/contact" className="text-link">
-            결제·전체취소 문의 →
+          <Link href="/mypage/refunds" className="text-link">
+            환불 신청·진행 상태 확인 →
           </Link>
         </section>
         <section className="detail-section" id="account-security">

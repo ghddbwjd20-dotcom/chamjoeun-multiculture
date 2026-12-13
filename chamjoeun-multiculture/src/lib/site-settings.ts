@@ -8,6 +8,7 @@ export type ContactSettings = {
   address: string;
   privacyOfficer: string;
   representative?: string;
+  legalName?: string;
   businessNumber?: string;
   salesRegistration?: string;
   refundPolicy?: string;
