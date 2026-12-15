@@ -14,6 +14,9 @@ export const editorPages = [
 ] as const;
 export const editablePath = (path: string) =>
   editorPages.some(([p]) => p === path);
+export const safeVideo = (value: string) =>
+  (/^\/media\/[\w./-]+\.mp4$/.test(value) && !value.includes("..")) ||
+  /^\/api\/site-media\/[a-f0-9-]{36}$/.test(value);
 const color = z.string().regex(/^#[\da-f]{6}$/i);
 export const safeLink = (value: string) =>
   /^\/(?!\/)[^\s\\]*$/.test(value) ||

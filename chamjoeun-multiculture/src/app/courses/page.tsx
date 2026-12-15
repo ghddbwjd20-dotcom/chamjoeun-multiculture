@@ -35,11 +35,11 @@ export default async function Page({
                 key={c.id}
                 className="course-card"
               >
-                {c.slug === "korean-culture-reading" && (
+                {c.image && (
                   <img
                     className="commerce-card-image"
-                    src="/images/korean-culture-course.svg"
-                    alt="한국 문화 읽기 온라인 과정 안내"
+                    src={c.image}
+                    alt={`${c.title} 과정 안내`}
                   />
                 )}
                 <span className="badge">{c.category}</span>

@@ -3,14 +3,18 @@ import { currentUser } from "@/lib/auth";
 import { logout } from "@/app/auth-actions";
 import { SiteNavigation } from "@/components/site-navigation";
 import { contactSettings } from "@/lib/site-settings";
+import { brandSettings } from "@/lib/brand";
 export async function Header() {
   const user = await currentUser();
-  const contact = await contactSettings();
+  const [contact, brand] = await Promise.all([
+    contactSettings(),
+    brandSettings(),
+  ]);
   return (
     <header className="site-header">
       <div className="utility">
         <div className="container">
-          <span>외국인의 안정적인 정착과 교육을 지원하는 전문기관</span>
+          <span>{brand.tagline}</span>
           <div data-cms-off>
             {user ? (
               <>
@@ -33,7 +37,7 @@ export async function Header() {
       </div>
       <div className="container header-main">
         <Link className="brand" href="/">
-          <img src="/images/logo.png" alt="" />
+          <img src={brand.logo || "/images/logo.png"} alt="" />
           <span>
             <span className="brand-name">
               {contact.name.replace(/\(주\)$/, "")}
@@ -44,7 +48,10 @@ export async function Header() {
             <small>CHAMJOEUN MULTICULTURE</small>
           </span>
         </Link>
-        <SiteNavigation />
+        <SiteNavigation
+          mainLinks={brand.mainLinks}
+          navigation={brand.navigation}
+        />
       </div>
     </header>
   );

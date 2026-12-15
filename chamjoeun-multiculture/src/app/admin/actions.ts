@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { query, transaction } from "@/lib/db";
 import type { FormState } from "@/components/form";
+import { safeImage } from "@/lib/site-editor-schema";
 const courseSchema = z.object({
   title: z.string().trim().min(2).max(150),
   slug: z
@@ -17,6 +18,12 @@ const courseSchema = z.object({
   summary: z.string().trim().min(5).max(300),
   description: z.string().max(10000),
   instructor: z.string().max(60),
+  instructor_id: z.uuid().or(z.literal("")).optional(),
+  image: z
+    .string()
+    .trim()
+    .refine((v) => !v || safeImage(v))
+    .optional(),
   price: z.coerce.number().int().min(0).max(10000000),
   duration_days: z.coerce.number().int().min(1).max(3650),
   completion_threshold: z.coerce.number().int().min(1).max(100),
@@ -39,12 +46,21 @@ export async function saveCourse(
   const id = form.get("id");
   if (id && !z.uuid().safeParse(id).success)
     return { error: "과정 ID가 올바르지 않습니다." };
+  const instructorId = d.instructor_id || null;
+  if (instructorId) {
+    const [instructor] = await query(
+      "SELECT name FROM instructors WHERE id=$1",
+      [instructorId],
+    );
+    if (!instructor) return { error: "선택한 강사를 찾을 수 없습니다." };
+    d.instructor = instructor.name;
+  }
   let entityId = id;
   try {
     await transaction(async (c) => {
       if (id) {
         const r = await c.query(
-          "UPDATE courses SET title=$1,slug=$2,category=$3,summary=$4,description=$5,instructor=$6,price=$7,duration_days=$8,completion_threshold=$9,status=$10 WHERE id=$11 RETURNING id",
+          "UPDATE courses SET title=$1,slug=$2,category=$3,summary=$4,description=$5,instructor=$6,price=$7,duration_days=$8,completion_threshold=$9,status=$10,instructor_id=$12,image=$13 WHERE id=$11 RETURNING id",
           [
             d.title,
             d.slug,
@@ -57,12 +73,14 @@ export async function saveCourse(
             d.completion_threshold,
             d.status,
             id,
+            instructorId,
+            d.image ?? "",
           ],
         );
         if (!r.rows[0]) throw new Error("Course not found");
       } else {
         const r = await c.query(
-          "INSERT INTO courses(title,slug,category,summary,description,instructor,price,duration_days,completion_threshold,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id",
+          "INSERT INTO courses(title,slug,category,summary,description,instructor,price,duration_days,completion_threshold,status,instructor_id,image) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id",
           [
             d.title,
             d.slug,
@@ -74,6 +92,8 @@ export async function saveCourse(
             d.duration_days,
             d.completion_threshold,
             d.status,
+            instructorId,
+            d.image ?? "",
           ],
         );
         entityId = r.rows[0].id;
@@ -438,4 +458,66 @@ export async function manualComplete(
   });
   revalidatePath("/admin/members");
   return { success: "수료 상태와 관리자·사유·일시를 기록했습니다." };
+}
+
+export async function moveLesson(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await requireAdmin();
+  const p = z
+    .object({ id: z.uuid(), direction: z.enum(["up", "down", "renumber"]) })
+    .safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "차시를 확인해 주세요." };
+  const courseId = await transaction(async (c) => {
+    const [lesson] = (
+      await c.query(
+        "SELECT id,course_id,position FROM lessons WHERE id=$1 FOR UPDATE",
+        [p.data.id],
+      )
+    ).rows;
+    if (!lesson) return null;
+    // Lock the course's lessons so concurrent moves cannot collide on UNIQUE(course_id,position).
+    await c.query("SELECT id FROM lessons WHERE course_id=$1 FOR UPDATE", [
+      lesson.course_id,
+    ]);
+    if (p.data.direction === "renumber") {
+      await c.query(
+        "UPDATE lessons l SET position=-o.n FROM (SELECT id,row_number() OVER (ORDER BY position,id) n FROM lessons WHERE course_id=$1) o WHERE l.id=o.id",
+        [lesson.course_id],
+      );
+      await c.query(
+        "UPDATE lessons SET position=-position WHERE course_id=$1",
+        [lesson.course_id],
+      );
+    } else {
+      const [neighbor] = (
+        await c.query(
+          p.data.direction === "up"
+            ? "SELECT id,position FROM lessons WHERE course_id=$1 AND position<$2 ORDER BY position DESC LIMIT 1"
+            : "SELECT id,position FROM lessons WHERE course_id=$1 AND position>$2 ORDER BY position LIMIT 1",
+          [lesson.course_id, lesson.position],
+        )
+      ).rows;
+      if (!neighbor) return lesson.course_id;
+      await c.query("UPDATE lessons SET position=-1 WHERE id=$1", [lesson.id]);
+      await c.query("UPDATE lessons SET position=$1 WHERE id=$2", [
+        lesson.position,
+        neighbor.id,
+      ]);
+      await c.query("UPDATE lessons SET position=$1 WHERE id=$2", [
+        neighbor.position,
+        lesson.id,
+      ]);
+    }
+    await c.query(
+      "INSERT INTO audit_logs(actor_id,action,entity_id,detail) VALUES($1,'차시 순서 변경',$2,$3)",
+      [user.id, p.data.id, JSON.stringify({ direction: p.data.direction })],
+    );
+    return lesson.course_id;
+  });
+  if (!courseId) return { error: "차시를 찾을 수 없습니다." };
+  revalidatePath(`/admin/courses/${courseId}`);
+  revalidatePath("/courses/[slug]", "page");
+  return { success: "순서를 변경했습니다." };
 }

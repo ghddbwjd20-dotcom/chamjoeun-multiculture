@@ -6,10 +6,15 @@ import { Reveal } from "@/components/reveal";
 import { LmsShowcase } from "@/components/lms-showcase";
 import { Partners } from "@/components/partners";
 import "@/components/home-continuation.css";
+import { brandSettings } from "@/lib/brand";
 export default async function Home() {
+  const brand = await brandSettings();
   return (
     <>
-      <HomeIntro />
+      <HomeIntro
+        heroVideo={brand.heroVideo || undefined}
+        heroPoster={brand.heroPoster || undefined}
+      />
       <div className="home-continuation">
         <section className="programs-editorial section" id="programs">
           <div className="container">
@@ -86,7 +91,7 @@ export default async function Home() {
               </p>
             </Reveal>
             <Reveal>
-              <LmsShowcase />
+              <LmsShowcase film={brand.institutionFilm || undefined} />
             </Reveal>
           </div>
         </section>

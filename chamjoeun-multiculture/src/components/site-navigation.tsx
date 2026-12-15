@@ -9,16 +9,14 @@ import {
   UserRound,
   ArrowRight,
 } from "lucide-react";
-import { navigation } from "@/lib/navigation";
-export function SiteNavigation() {
-  const mainLinks = [
-    { title: "기관소개", href: "/about" },
-    { title: "사업안내", href: "/business" },
-    { title: "동포체류지원센터", href: "/support#settlement" },
-    { title: "사회통합프로그램(KIIP)", href: "/support#kiip" },
-    { title: "교육과정", href: "/courses" },
-    { title: "기관소식", href: "/news" },
-  ];
+import type { LinkItem, NavGroup } from "@/lib/brand-schema";
+export function SiteNavigation({
+  mainLinks,
+  navigation,
+}: {
+  mainLinks: LinkItem[];
+  navigation: NavGroup[];
+}) {
   const [open, setOpen] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -43,9 +41,9 @@ export function SiteNavigation() {
         onMouseEnter={() => setOpen(true)}
         onFocus={() => setOpen(true)}
       >
-        {mainLinks.map((g) => (
-          <Link href={g.href} key={g.title} onClick={() => setOpen(false)}>
-            {g.title}
+        {mainLinks.map(([title, href]) => (
+          <Link href={href} key={`${title}${href}`} onClick={() => setOpen(false)}>
+            {title}
           </Link>
         ))}
       </nav>
@@ -108,7 +106,7 @@ export function SiteNavigation() {
                   {g.title}
                 </Link>
                 {g.items.map(([label, href]) => (
-                  <Link key={label} href={href} onClick={() => setOpen(false)}>
+                  <Link key={`${label}${href}`} href={href} onClick={() => setOpen(false)}>
                     {label}
                   </Link>
                 ))}

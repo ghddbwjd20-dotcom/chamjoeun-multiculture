@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { query, transaction } from "@/lib/db";
 import type { FormState } from "@/components/form";
+import { safeImage } from "@/lib/site-editor-schema";
 export async function saveContact(
   _: FormState,
   form: FormData,
@@ -66,10 +67,15 @@ export async function savePromotion(
       href: z.string().regex(/^\/(?!\/)[a-zA-Z0-9/?=&%#_.-]*$/),
       starts_at: z.string().min(10),
       ends_at: z.string().min(10),
+      image: z
+        .string()
+        .trim()
+        .refine((v) => !v || safeImage(v))
+        .optional(),
     })
     .safeParse(Object.fromEntries(form));
   if (!p.success)
-    return { error: "노출 내용과 내부 연결 주소를 확인해 주세요." };
+    return { error: "노출 내용, 내부 연결 주소와 이미지를 확인해 주세요." };
   const d = p.data;
   const start = new Date(`${d.starts_at}+09:00`),
     end = new Date(`${d.ends_at}+09:00`);
@@ -77,7 +83,7 @@ export async function savePromotion(
     return { error: "한국시간 기준 시작·종료 일시를 확인해 주세요." };
   await transaction(async (c) => {
     const r = await c.query(
-      "INSERT INTO site_promotions(kind,title,body,href,starts_at,ends_at,active) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+      "INSERT INTO site_promotions(kind,title,body,href,starts_at,ends_at,active,image) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id",
       [
         d.kind,
         d.title,
@@ -86,6 +92,7 @@ export async function savePromotion(
         start,
         end,
         form.get("active") === "on",
+        d.image ?? "",
       ],
     );
     await c.query(

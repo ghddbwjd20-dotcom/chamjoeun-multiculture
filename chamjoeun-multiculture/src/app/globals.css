@@ -7770,3 +7770,40 @@ p {
 .commerce-facts { display:grid; grid-template-columns:120px 1fr; gap:12px 18px; background:#f2f6fb; border-radius:12px; padding:24px; margin:24px 0; }.commerce-facts dt {font-weight:700;}.commerce-facts dd {margin:0;}.commerce-policy {margin:32px 0;}.commerce-policy p {margin:14px 0;}
 .purchase-consents {border:1px solid #cbd5e1;padding:16px;border-radius:10px;margin:20px 0;}.purchase-consents label {display:flex;gap:10px;margin:14px 0;font-size:13px;}.purchase-consents input {flex:none;}.purchase-consents a {text-decoration:underline;}
 @media(max-width:600px){.commerce-facts {grid-template-columns:1fr;gap:4px;padding:18px;}.commerce-facts dd {margin-bottom:14px;}}
+
+/* Instructor profile on course detail */
+.instructor-profile > div {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.instructor-profile img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.instructor-profile small {
+  font-weight: 500;
+  color: var(--muted, #5b6474);
+}
+@media (max-width: 767px) {
+  .instructor-profile > div {
+    flex-direction: column;
+  }
+}
+/* Promotion artwork */
+.site-popup .popup-image {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.site-notice-banner .banner-image {
+  height: 28px;
+  width: auto;
+  border-radius: 4px;
+}

@@ -10,15 +10,28 @@ import { contactSettings } from "@/lib/site-settings";
 import { getPublishedEditorConfig } from "@/lib/site-editor";
 import { SiteEditorRuntime } from "@/components/site-editor-runtime";
 import { currentUser } from "@/lib/auth";
-export const metadata: Metadata = {
-  title: {
-    default: "참조은다문화(주) | 배움에서 정착까지",
-    template: "%s | 참조은다문화",
-  },
-  description:
-    "평생교육, 민간자격과정, 지역사회서비스, 도서납품과 외국인의 안정적인 정착을 연결합니다.",
-  robots: { index: false, follow: false },
-};
+import { brandSettings } from "@/lib/brand";
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await brandSettings();
+  const base = process.env.APP_URL?.startsWith("http")
+    ? new URL(process.env.APP_URL)
+    : undefined;
+  return {
+    metadataBase: base,
+    title: {
+      default: brand.siteTitle,
+      template: `%s | ${brand.siteTitle.split("|")[0].trim()}`,
+    },
+    description: brand.siteDescription,
+    robots: { index: false, follow: false },
+    ...(brand.favicon ? { icons: { icon: brand.favicon } } : {}),
+    openGraph: {
+      title: brand.siteTitle,
+      description: brand.siteDescription,
+      ...(brand.ogImage ? { images: [brand.ogImage] } : {}),
+    },
+  };
+}
 export const dynamic = "force-dynamic";
 export default async function Layout({
   children,
@@ -31,7 +44,7 @@ export default async function Layout({
     currentUser(),
   ]);
   const promotions = await query(
-    "SELECT id,kind,title,body,href FROM site_promotions WHERE active=true AND starts_at<=now() AND ends_at>now() ORDER BY starts_at DESC LIMIT 5",
+    "SELECT id,kind,title,body,href,image FROM site_promotions WHERE active=true AND starts_at<=now() AND ends_at>now() ORDER BY starts_at DESC LIMIT 5",
   );
   return (
     <html lang="ko" data-scroll-behavior="smooth">
@@ -48,6 +61,7 @@ export default async function Layout({
               title: string;
               body: string;
               href: string;
+              image: string;
             }[]
           }
         />

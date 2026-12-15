@@ -454,3 +454,37 @@ body:has(.admin-workspace) .site-promotions {
     transition: none !important;
   }
 }
+
+/* Media upload field */
+.media-field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.media-field img,
+.media-field video {
+  max-width: 260px;
+  max-height: 160px;
+  object-fit: contain;
+  border: 1px solid #d9dee7;
+  border-radius: 8px;
+  background: #f6f7f9;
+}
+.media-field-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lesson-order-tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lesson-order-tools .form {
+  margin: 0;
+}
+.lesson-order-tools .button {
+  padding: 4px 10px;
+  font-size: 13px;
+}

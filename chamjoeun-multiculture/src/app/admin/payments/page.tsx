@@ -12,6 +12,11 @@ export default async function Page() {
   return (
     <>
       <h2 className="section-title">결제·환불 관리</h2>
+      <p>
+        <a className="button outline" href="/api/admin/export/payments">
+          결제내역 CSV 내려받기
+        </a>
+      </p>
       <h3>회원 환불 신청</h3>
       <div className="stack">
         {requests.map((r) => (

@@ -7,6 +7,8 @@ export type Course = {
   summary: string;
   description: string;
   instructor: string;
+  instructor_id?: string | null;
+  image?: string;
   price: number;
   duration_days: number;
   completion_threshold: number;

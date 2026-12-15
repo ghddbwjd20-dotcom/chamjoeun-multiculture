@@ -1,6 +1,7 @@
 import { query } from "@/lib/db";
 import { contactSettings } from "@/lib/site-settings";
 import { ActionForm } from "@/components/form";
+import { MediaField } from "@/components/media-field";
 import { saveContact, savePromotion, hidePromotion } from "./actions";
 export default async function Page() {
   const c = await contactSettings();
@@ -98,6 +99,10 @@ export default async function Page() {
               내부 연결 주소
               <input name="href" defaultValue="/news" required />
             </label>
+            <MediaField
+              name="image"
+              label="이미지 (선택, 팝업은 본문 위·배너는 제목 앞에 표시)"
+            />
             <label>
               노출 시작 (한국시간)
               <input name="starts_at" type="datetime-local" required />
@@ -117,8 +122,11 @@ export default async function Page() {
         {promotions.map((p) => (
           <div className="info-card" key={p.id}>
             <h3>{p.title}</h3>
+            {p.image && (
+              <img src={p.image} alt="" style={{ maxWidth: 200, borderRadius: 8 }} />
+            )}
             <p>
-              {p.kind} · {p.active ? "활성" : "중지"} ·{" "}
+              {p.kind === "popup" ? "팝업" : "안내 배너"} · {p.active ? "활성" : "중지"} ·{" "}
               {new Date(p.starts_at).toLocaleString("ko-KR", {
                 timeZone: "Asia/Seoul",
               })}{" "}

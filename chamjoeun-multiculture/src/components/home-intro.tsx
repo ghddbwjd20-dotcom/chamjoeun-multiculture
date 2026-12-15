@@ -149,7 +149,13 @@ const programs = [
       "입국 초기 외국인의 한국 생활 적응을 돕는 맞춤형 정보를 제공합니다.",
   },
 ];
-export function HomeIntro() {
+export function HomeIntro({
+  heroVideo = "/media/hero-navy.mp4",
+  heroPoster = "/images/hero-video-poster.jpg",
+}: {
+  heroVideo?: string;
+  heroPoster?: string;
+}) {
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(false);
   const [hover, setHover] = useState(false);
@@ -280,7 +286,7 @@ export function HomeIntro() {
               aria-haspopup="dialog"
             >
               <span className="ref-video-thumb">
-                <img src="/images/hero-video-poster.jpg" alt="" />
+                <img src={heroPoster} alt="" />
                 <i>
                   <Play size={16} fill="currentColor" />
                 </i>
@@ -392,8 +398,8 @@ export function HomeIntro() {
           {videoOpen && (
             <video
               ref={video}
-              src="/media/hero-navy.mp4"
-              poster="/images/hero-video-poster.jpg"
+              src={heroVideo}
+              poster={heroPoster || undefined}
               controls
               autoPlay
               playsInline

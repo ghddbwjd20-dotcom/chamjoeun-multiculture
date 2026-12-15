@@ -58,8 +58,12 @@ export function SiteEditorRuntime({
   const pathname = usePathname();
   const [draft, setDraft] = useState<EditorConfig | null>(null);
   useEffect(() => {
-    if (!editablePath(pathname)) return;
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) return;
+    // Header, footer and common design edits apply on every public page;
+    // page body edits and the editing bridge only on editor-supported pages.
+    const pageEditable = editablePath(pathname);
     const editing =
+      pageEditable &&
       administrator &&
       new URLSearchParams(location.search).has("cms-editor") &&
       window.parent !== window;
@@ -96,7 +100,7 @@ export function SiteEditorRuntime({
     function scan() {
       targets = [];
       const roots = [
-        document.querySelector("main#main"),
+        pageEditable ? document.querySelector("main#main") : null,
         document.querySelector("header.site-header"),
         document.querySelector("body > footer"),
       ].filter(Boolean) as HTMLElement[];
@@ -267,10 +271,11 @@ export function SiteEditorRuntime({
         }
       }
       mark(targets.find((t) => t.key === selectedKey)?.element);
-      observer.observe(document.querySelector("main#main")!, {
-        childList: true,
-        subtree: true,
-      });
+      if (pageEditable)
+        observer.observe(document.querySelector("main#main")!, {
+          childList: true,
+          subtree: true,
+        });
     }
     const observer = new MutationObserver(() => {
       scan();
