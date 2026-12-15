@@ -1486,7 +1486,7 @@ td.title-cell {
   --navy: #142d49;
   --blue: #356491;
   --ink: #1c3046;
-  --muted: #6a7786;
+  --muted: #616d7b;
   --pale: #f4f6f8;
   --line: #e2e7ec;
   --ivory: #f7f7f3;
@@ -1851,7 +1851,7 @@ td.title-cell {
   line-height: 2.05;
 }
 .eyebrow {
-  color: #7e8d99;
+  color: #606e7a;
   font-size: 9px;
   letter-spacing: 2px;
   font-weight: 500;
@@ -2536,7 +2536,7 @@ td.title-cell {
 .vision-layout p {
   font-size: 12px;
   line-height: 2.1;
-  color: #89909a;
+  color: #6c747f;
 }
 .value-chips {
   display: flex;
@@ -2762,7 +2762,7 @@ td.title-cell {
 .partner-rail strong {
   font-size: 11px;
   font-weight: 400;
-  color: #627b91;
+  color: #5e768b;
 }
 .partner-rail > a > svg {
   position: absolute;
@@ -2851,7 +2851,7 @@ td.title-cell {
 }
 .visual-notice {
   font-size: 9px;
-  color: #8195aa !important;
+  color: #a9b8c7 !important;
   margin-top: 13px;
 }
 .page-heading {
@@ -2894,7 +2894,7 @@ td.title-cell {
 .detail-lead {
   font-size: 14px;
   line-height: 2.2;
-  color: #748697;
+  color: #657787;
   max-width: 850px;
 }
 .about-intro {
@@ -2964,7 +2964,7 @@ td.title-cell {
 }
 .institution-facts span {
   font-size: 11px;
-  color: #7c8c9b;
+  color: #60707e;
 }
 .facts-list {
   display: grid;
@@ -2984,7 +2984,7 @@ td.title-cell {
   color: #4b6680;
 }
 .facts-list dd {
-  color: #7b8b9c;
+  color: #667788;
 }
 .about-quote {
   font-size: 25px;
@@ -3126,7 +3126,7 @@ td.title-cell {
 }
 .section-links > a > span {
   font-size: 10px;
-  color: #9aacbc;
+  color: #5a7287;
 }
 .section-links > a > svg {
   margin-left: 15px;
@@ -3166,7 +3166,7 @@ td.title-cell {
 }
 .business-detail-intro h3 {
   font-size: 23px;
-  color: #70869b;
+  color: #61778b;
   margin-bottom: 20px;
 }
 .business-detail-intro .detail-lead {
@@ -3247,7 +3247,7 @@ td.title-cell {
 }
 .process-block li > span {
   font-size: 9px;
-  color: #99aab9;
+  color: #5c7286;
   letter-spacing: 1px;
 }
 .process-block strong {
@@ -3312,7 +3312,7 @@ td.title-cell {
 .support-service-grid ul,
 .detail-check-list {
   font-size: 11px;
-  color: #8093a4;
+  color: #627789;
   line-height: 2.2;
   padding-left: 16px;
   margin: 20px 0;
@@ -3414,7 +3414,7 @@ td.title-cell {
   padding: 10px 20px;
   font-size: 13px;
   background: #f4f6f8;
-  color: #7a8a98;
+  color: #61707e;
   border-radius: 2px;
 }
 .board-categories > a.active {
@@ -3430,7 +3430,7 @@ td.title-cell {
 }
 .board-list-heading > p {
   font-size: 12px;
-  color: #8a9baa;
+  color: #647789;
 }
 .board-list-heading strong {
   color: #345777;
@@ -3547,13 +3547,13 @@ td.title-cell {
   align-items: center;
   gap: 20px;
   font-size: 12px;
-  color: #8a9bab;
+  color: #5f7284;
 }
 .board-help a {
   display: flex;
   align-items: center;
   gap: 15px;
-  color: #5b7892;
+  color: #57738c;
 }
 .board-gallery {
   display: grid;
@@ -5515,7 +5515,7 @@ p {
   padding: 18px 23px;
   font-size: 12px;
   flex-wrap: wrap;
-  color: #607c94;
+  color: #566f85;
 }
 .live-map > div > span {
   margin-right: auto;
@@ -5922,7 +5922,7 @@ p {
 .membership-intro > p {
   font-size: 15px;
   line-height: 2;
-  color: #7e90a0;
+  color: #647787;
 }
 .membership-photo {
   height: 250px;
@@ -5951,7 +5951,7 @@ p {
 }
 .membership-intro > ul span {
   font-size: 12px;
-  color: #8295a6;
+  color: #627689;
   line-height: 1.9;
 }
 .membership-intro > ul b {
@@ -5964,7 +5964,7 @@ p {
 .account-note {
   font-size: 12px !important;
   line-height: 1.9;
-  color: #96a6b4;
+  color: #617688;
   margin-top: 25px;
 }
 .membership-form-panel {
@@ -6000,7 +6000,7 @@ p {
 }
 .membership-form-panel .form small {
   font-size: 11px;
-  color: #90a3b4;
+  color: #5e758b;
   line-height: 1.8;
 }
 .membership-form-panel .form-section-title {
@@ -6015,7 +6015,7 @@ p {
 }
 .form-section-title span {
   font-size: 10px;
-  color: #839caf;
+  color: #5a768b;
   font-weight: 400;
 }
 .password-control {
@@ -6089,7 +6089,7 @@ p {
 .form-consent-note {
   font-size: 11px;
   line-height: 1.9;
-  color: #92a1af;
+  color: #637687;
 }
 .membership-form-panel .checkbox {
   font-size: 12px !important;
@@ -6107,7 +6107,7 @@ p {
   gap: 15px;
   margin-top: 23px;
   font-size: 12px;
-  color: #7e96aa;
+  color: #5d788e;
 }
 .signup-invitation {
   border-top: 1px solid var(--line);
@@ -6132,7 +6132,7 @@ p {
   display: flex;
   gap: 9px;
   font-size: 10px;
-  color: #9baab8;
+  color: #62778b;
   line-height: 1.9;
   margin-top: 25px;
 }
@@ -7217,7 +7217,7 @@ p {
   margin-top: 14px;
 }
 .journey-heading > p {
-  color: #71818c;
+  color: #687781;
   font-size: 14px;
   line-height: 1.9;
   padding-bottom: 4px;
@@ -7232,7 +7232,7 @@ p {
   border: 1px solid transparent;
   border-radius: 7px;
   padding: 13px 21px;
-  color: #6a7983;
+  color: #616f78;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -7387,7 +7387,7 @@ p {
   background: none;
   padding: 23px 8px 19px;
   font-size: 14px;
-  color: #93a0a7;
+  color: #66757d;
   cursor: pointer;
   transition: color 0.2s;
 }

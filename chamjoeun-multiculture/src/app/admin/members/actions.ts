@@ -79,11 +79,15 @@ export async function setMemberRole(
       )
     ).rows;
     if (!target) return { error: "회원을 찾을 수 없습니다." };
-    if (p.data.role === "admin" && (!target.email_verified_at || target.suspended_at))
+    if (
+      p.data.role === "admin" &&
+      (!target.email_verified_at || target.suspended_at)
+    )
       return {
         error: "이메일 인증을 마친 정상 계정만 관리자로 지정할 수 있습니다.",
       };
-    if (target.role === p.data.role) return { success: "이미 같은 권한입니다." };
+    if (target.role === p.data.role)
+      return { success: "이미 같은 권한입니다." };
     await c.query("UPDATE users SET role=$1 WHERE id=$2", [
       p.data.role,
       p.data.id,
@@ -206,15 +210,15 @@ export async function grantEnrollment(
   const d = p.data;
   return transaction(async (c) => {
     const [member] = (
-      await c.query(
-        "SELECT id FROM users WHERE id=$1 AND deleted_at IS NULL",
-        [d.user_id],
-      )
+      await c.query("SELECT id FROM users WHERE id=$1 AND deleted_at IS NULL", [
+        d.user_id,
+      ])
     ).rows;
     const [course] = (
       await c.query("SELECT id,title FROM courses WHERE id=$1", [d.course_id])
     ).rows;
-    if (!member || !course) return { error: "회원 또는 과정을 찾을 수 없습니다." };
+    if (!member || !course)
+      return { error: "회원 또는 과정을 찾을 수 없습니다." };
     const r = await c.query(
       `INSERT INTO enrollments(user_id,course_id,expires_at) VALUES($1,$2,now()+($3 * interval '1 day'))
        ON CONFLICT(user_id,course_id) DO UPDATE SET status='active',completed_at=NULL,expires_at=EXCLUDED.expires_at
@@ -223,7 +227,8 @@ export async function grantEnrollment(
     );
     if (!r.rows[0])
       return {
-        error: "이미 수강 중이거나 수료한 과정입니다. 기간 연장을 이용해 주세요.",
+        error:
+          "이미 수강 중이거나 수료한 과정입니다. 기간 연장을 이용해 주세요.",
       };
     await log(c, admin.id, "수강권 수동 부여", r.rows[0].id, {
       reason: d.reason,

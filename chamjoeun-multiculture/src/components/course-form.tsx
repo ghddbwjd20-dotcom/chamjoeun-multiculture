@@ -4,7 +4,11 @@ import type { Course } from "@/lib/data";
 import { MediaField } from "@/components/media-field";
 import { query } from "@/lib/db";
 export async function CourseForm({ course }: { course?: Course }) {
-  const instructors = await query<{ id: string; name: string; active: boolean }>(
+  const instructors = await query<{
+    id: string;
+    name: string;
+    active: boolean;
+  }>(
     "SELECT id,name,active FROM instructors WHERE active OR id=$1 ORDER BY name",
     [course?.instructor_id ?? null],
   );

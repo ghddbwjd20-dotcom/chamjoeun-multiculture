@@ -121,7 +121,8 @@ export function parseNavigation(text: string): NavGroup[] {
     if (!line) continue;
     if (line.startsWith("-")) {
       const group = groups.at(-1);
-      if (!group) throw new Error("첫 줄은 '-' 없이 메뉴 묶음 제목이어야 합니다.");
+      if (!group)
+        throw new Error("첫 줄은 '-' 없이 메뉴 묶음 제목이어야 합니다.");
       group.items.push(...parseLinks(line.slice(1)));
     } else {
       const [[title, href]] = parseLinks(line);
@@ -133,8 +134,9 @@ export function parseNavigation(text: string): NavGroup[] {
 export const formatNavigation = (groups: NavGroup[]) =>
   groups
     .map((g) =>
-      [`${g.title} | ${g.href}`, ...g.items.map(([l, h]) => `- ${l} | ${h}`)].join(
-        "\n",
-      ),
+      [
+        `${g.title} | ${g.href}`,
+        ...g.items.map(([l, h]) => `- ${l} | ${h}`),
+      ].join("\n"),
     )
     .join("\n\n");

@@ -63,8 +63,8 @@ export default async function Page() {
           {list.map((i) => (
             <details className="info-card" key={i.id}>
               <summary>
-                <strong>{i.name}</strong> {i.title && `· ${i.title}`} · 연결 과정{" "}
-                {i.courses}개 {!i.active && "· 숨김"}
+                <strong>{i.name}</strong> {i.title && `· ${i.title}`} · 연결
+                과정 {i.courses}개 {!i.active && "· 숨김"}
               </summary>
               <InstructorForm i={i} />
             </details>

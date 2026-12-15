@@ -2,11 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { transaction } from "@/lib/db";
-import {
-  brandSchema,
-  parseLinks,
-  parseNavigation,
-} from "@/lib/brand-schema";
+import { brandSchema, parseLinks, parseNavigation } from "@/lib/brand-schema";
 import type { FormState } from "@/components/form";
 
 export async function saveBrand(
@@ -51,7 +47,7 @@ export async function saveBrand(
       institutionFilm: "교육 소개 영상",
     };
     return {
-      error: `${names[field] ?? "입력값"}을 확인해 주세요. 링크는 /로 시작하는 내부 주소, https 주소, tel:, mailto:만 쓸 수 있습니다.`,
+      error: `확인할 항목: ${names[field] ?? "입력값"}. 링크는 /로 시작하는 내부 주소, https 주소, tel:, mailto:만 쓸 수 있습니다.`,
     };
   }
   await transaction(async (c) => {

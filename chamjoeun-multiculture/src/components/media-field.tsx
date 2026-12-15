@@ -63,14 +63,20 @@ export function MediaField({
         name={name}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder={kind === "video" ? "/media/... 또는 업로드" : "/images/... 또는 업로드"}
+        placeholder={
+          kind === "video"
+            ? "/media/... 또는 업로드"
+            : "/images/... 또는 업로드"
+        }
         maxLength={200}
       />
       <div className="media-field-actions">
         <input
           type="file"
           aria-label={`${label} 파일 선택`}
-          accept={kind === "video" ? "video/mp4" : "image/jpeg,image/png,image/webp"}
+          accept={
+            kind === "video" ? "video/mp4" : "image/jpeg,image/png,image/webp"
+          }
           disabled={busy}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -91,9 +97,7 @@ export function MediaField({
       <small aria-live="polite">
         {message ||
           help ||
-          (kind === "video"
-            ? "MP4(H.264) 60MB 이하"
-            : "JPG·PNG·WebP 5MB 이하")}
+          (kind === "video" ? "MP4(H.264) 60MB 이하" : "JPG·PNG·WebP 5MB 이하")}
       </small>
     </div>
   );

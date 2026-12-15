@@ -16,7 +16,8 @@ export async function GET(
   try {
     // Videos need byte ranges for seeking and Safari playback.
     const range = request.headers.get("range");
-    const validRange = range && /^bytes=\d*-\d*$/.test(range) ? range : undefined;
+    const validRange =
+      range && /^bytes=\d*-\d*$/.test(range) ? range : undefined;
     const object = await storage().send(
       new GetObjectCommand({
         Bucket: videoBucket(),

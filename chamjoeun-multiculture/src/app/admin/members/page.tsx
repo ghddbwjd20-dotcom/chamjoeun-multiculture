@@ -226,11 +226,23 @@ export default async function Page({
                   <input name="operation" type="hidden" value="extend" />
                   <label>
                     연장 일수
-                    <input name="days" type="number" min={1} max={3650} defaultValue={30} required />
+                    <input
+                      name="days"
+                      type="number"
+                      min={1}
+                      max={3650}
+                      defaultValue={30}
+                      required
+                    />
                   </label>
                   <label>
                     사유
-                    <input name="reason" required minLength={2} maxLength={500} />
+                    <input
+                      name="reason"
+                      required
+                      minLength={2}
+                      maxLength={500}
+                    />
                   </label>
                 </ActionForm>
                 <ActionForm action={changeEnrollment} label="수강 취소">
@@ -238,7 +250,12 @@ export default async function Page({
                   <input name="operation" type="hidden" value="cancel" />
                   <label>
                     사유
-                    <input name="reason" required minLength={2} maxLength={500} />
+                    <input
+                      name="reason"
+                      required
+                      minLength={2}
+                      maxLength={500}
+                    />
                   </label>
                   <label className="checkbox">
                     <input name="confirm" type="checkbox" required />
@@ -302,7 +319,12 @@ function MemberTools({
         <input type="hidden" name="id" value={member.id} />
         <label>
           이름
-          <input name="name" defaultValue={member.name} required maxLength={40} />
+          <input
+            name="name"
+            defaultValue={member.name}
+            required
+            maxLength={40}
+          />
         </label>
         <label>
           전화번호
@@ -339,7 +361,14 @@ function MemberTools({
         </label>
         <label>
           수강 일수
-          <input name="days" type="number" min={1} max={3650} defaultValue={70} required />
+          <input
+            name="days"
+            type="number"
+            min={1}
+            max={3650}
+            defaultValue={70}
+            required
+          />
         </label>
         <label>
           사유 (예: 법무부 지원 과정, 전화 신청)

@@ -555,7 +555,7 @@ body:has(.home-continuation) .site-footer h2 {
 body:has(.home-continuation) .site-footer p,
 body:has(.home-continuation) .site-footer a,
 body:has(.home-continuation) .site-footer .eyebrow {
-  color: #738392;
+  color: #606f7c;
 }
 body:has(.home-continuation) .site-footer .footer-phone {
   color: var(--navy);
@@ -563,7 +563,7 @@ body:has(.home-continuation) .site-footer .footer-phone {
 }
 body:has(.home-continuation) .footer-bottom {
   border-color: #dce4eb;
-  color: #84919d;
+  color: #63707c;
 }
 @media (max-width: 1350px) {
   .home-continuation .container,
@@ -862,4 +862,8 @@ body:has(.home-continuation) .footer-bottom {
   .home-continuation .editorial-program:hover {
     transform: none;
   }
+}
+
+body:has(.home-continuation) .site-footer .visual-notice {
+  color: #5f6f7f !important;
 }

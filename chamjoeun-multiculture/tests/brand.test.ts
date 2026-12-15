@@ -21,11 +21,24 @@ test("links parse label and href", () => {
 });
 test("unsafe links and media paths are rejected", () => {
   assert.equal(
-    brandSchema.safeParse({ ...defaultBrand, mainLinks: [["x", "javascript:alert(1)"]] }).success,
+    brandSchema.safeParse({
+      ...defaultBrand,
+      mainLinks: [["x", "javascript:alert(1)"]],
+    }).success,
     false,
   );
-  assert.equal(brandSchema.safeParse({ ...defaultBrand, logo: "https://evil.example/a.png" }).success, false);
-  assert.equal(brandSchema.safeParse({ ...defaultBrand, heroVideo: "/media/../x.mp4" }).success, false);
+  assert.equal(
+    brandSchema.safeParse({
+      ...defaultBrand,
+      logo: "https://evil.example/a.png",
+    }).success,
+    false,
+  );
+  assert.equal(
+    brandSchema.safeParse({ ...defaultBrand, heroVideo: "/media/../x.mp4" })
+      .success,
+    false,
+  );
 });
 test("stored values merge over defaults and bad data falls back", () => {
   assert.equal(mergeBrand({ tagline: "새 문구" }).tagline, "새 문구");

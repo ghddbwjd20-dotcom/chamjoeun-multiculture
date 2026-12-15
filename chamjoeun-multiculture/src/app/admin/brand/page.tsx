@@ -18,11 +18,21 @@ export default async function Page() {
           <h3>사이트 기본</h3>
           <label>
             사이트 제목 (브라우저 탭·검색 결과)
-            <input name="siteTitle" defaultValue={b.siteTitle} required maxLength={80} />
+            <input
+              name="siteTitle"
+              defaultValue={b.siteTitle}
+              required
+              maxLength={80}
+            />
           </label>
           <label>
             사이트 설명 (카카오톡·검색 미리보기)
-            <textarea name="siteDescription" defaultValue={b.siteDescription} maxLength={300} rows={2} />
+            <textarea
+              name="siteDescription"
+              defaultValue={b.siteDescription}
+              maxLength={300}
+              rows={2}
+            />
           </label>
           <label>
             머리글·바닥글 한 줄 소개
@@ -30,7 +40,11 @@ export default async function Page() {
           </label>
           <label>
             저작권 문구
-            <input name="copyright" defaultValue={b.copyright} maxLength={120} />
+            <input
+              name="copyright"
+              defaultValue={b.copyright}
+              maxLength={120}
+            />
           </label>
         </section>
         <section className="info-card">
@@ -71,18 +85,32 @@ export default async function Page() {
           <h3>메뉴</h3>
           <label>
             상단 메뉴 (한 줄에 &quot;이름 | 주소&quot;)
-            <textarea name="mainLinks" rows={7} defaultValue={formatLinks(b.mainLinks)} />
+            <textarea
+              name="mainLinks"
+              rows={7}
+              defaultValue={formatLinks(b.mainLinks)}
+            />
           </label>
           <label>
-            전체 메뉴 (묶음 제목은 &quot;이름 | 주소&quot;, 하위 항목은 &quot;- 이름 | 주소&quot;)
-            <textarea name="navigation" rows={16} defaultValue={formatNavigation(b.navigation)} />
+            전체 메뉴 (묶음 제목은 &quot;이름 | 주소&quot;, 하위 항목은 &quot;-
+            이름 | 주소&quot;)
+            <textarea
+              name="navigation"
+              rows={16}
+              defaultValue={formatNavigation(b.navigation)}
+            />
           </label>
           <label>
             바닥글 바로가기 (한 줄에 &quot;이름 | 주소&quot;)
-            <textarea name="footerLinks" rows={5} defaultValue={formatLinks(b.footerLinks)} />
+            <textarea
+              name="footerLinks"
+              rows={5}
+              defaultValue={formatLinks(b.footerLinks)}
+            />
           </label>
           <p className="muted">
-            주소 예: /about, /news?category=공지사항, https://..., tel:051-558-5629
+            주소 예: /about, /news?category=공지사항, https://...,
+            tel:051-558-5629
           </p>
         </section>
       </ActionForm>

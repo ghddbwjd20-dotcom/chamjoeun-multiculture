@@ -123,10 +123,15 @@ export default async function Page() {
           <div className="info-card" key={p.id}>
             <h3>{p.title}</h3>
             {p.image && (
-              <img src={p.image} alt="" style={{ maxWidth: 200, borderRadius: 8 }} />
+              <img
+                src={p.image}
+                alt=""
+                style={{ maxWidth: 200, borderRadius: 8 }}
+              />
             )}
             <p>
-              {p.kind === "popup" ? "팝업" : "안내 배너"} · {p.active ? "활성" : "중지"} ·{" "}
+              {p.kind === "popup" ? "팝업" : "안내 배너"} ·{" "}
+              {p.active ? "활성" : "중지"} ·{" "}
               {new Date(p.starts_at).toLocaleString("ko-KR", {
                 timeZone: "Asia/Seoul",
               })}{" "}

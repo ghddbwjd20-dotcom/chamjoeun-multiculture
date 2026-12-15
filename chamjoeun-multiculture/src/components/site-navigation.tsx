@@ -42,7 +42,11 @@ export function SiteNavigation({
         onFocus={() => setOpen(true)}
       >
         {mainLinks.map(([title, href]) => (
-          <Link href={href} key={`${title}${href}`} onClick={() => setOpen(false)}>
+          <Link
+            href={href}
+            key={`${title}${href}`}
+            onClick={() => setOpen(false)}
+          >
             {title}
           </Link>
         ))}
@@ -106,7 +110,11 @@ export function SiteNavigation({
                   {g.title}
                 </Link>
                 {g.items.map(([label, href]) => (
-                  <Link key={`${label}${href}`} href={href} onClick={() => setOpen(false)}>
+                  <Link
+                    key={`${label}${href}`}
+                    href={href}
+                    onClick={() => setOpen(false)}
+                  >
                     {label}
                   </Link>
                 ))}

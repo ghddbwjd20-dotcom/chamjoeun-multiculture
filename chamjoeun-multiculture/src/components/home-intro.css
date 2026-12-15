@@ -28,7 +28,7 @@
   color: var(--ref-blue);
 }
 .reference-home .ref-eyebrow {
-  color: #747c85;
+  color: #686f77;
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.19em;
@@ -266,7 +266,7 @@
 .ref-services-intro p {
   font-size: 10px;
   line-height: 1.8;
-  color: #7e858e;
+  color: #6c737c;
 }
 .ref-service-list {
   display: grid;
@@ -301,7 +301,7 @@
 }
 .ref-service-list p {
   font-size: 9px;
-  color: #89909a;
+  color: #6c747f;
   margin-top: 5px;
   padding-right: 10px;
   line-height: 1.7;
@@ -343,7 +343,7 @@
 .ref-program-intro p {
   font-size: 12px;
   line-height: 1.9;
-  color: #78818a;
+  color: #676f77;
 }
 .ref-program-intro > a {
   display: inline-flex;
@@ -379,7 +379,7 @@
 }
 .ref-program-card > div > span {
   font-size: 10px;
-  color: #8190a0;
+  color: #667688;
 }
 .ref-program-card h3 {
   font-size: 15px;
@@ -390,7 +390,7 @@
 .ref-program-card p {
   font-size: 11px;
   line-height: 1.8;
-  color: #7e8790;
+  color: #6c757e;
   padding-right: 15px;
 }
 .ref-program-arrow {
