@@ -12,6 +12,7 @@ import {
   addLesson,
   updateLesson,
   deleteLesson,
+  moveLesson,
   deleteDraftCourse,
 } from "@/app/admin/actions";
 export default async function Page({
@@ -94,6 +95,12 @@ export default async function Page({
       </section>
       <section className="stack">
         <h3>차시 및 영상 {lessons.length}개</h3>
+        {lessons.length > 1 && (
+          <ActionForm action={moveLesson} label="차시 번호 1부터 다시 매기기">
+            <input name="id" type="hidden" value={lessons[0].id} />
+            <input name="direction" type="hidden" value="renumber" />
+          </ActionForm>
+        )}
         {!storageReady && (
           <p className="alert">
             영상 저장소 설정을 완료하면 MP4를 업로드할 수 있습니다.{" "}
@@ -121,6 +128,16 @@ export default async function Page({
               <h4>
                 {lesson.position}. {lesson.title}
               </h4>
+              <div className="lesson-order-tools">
+                <ActionForm action={moveLesson} label="▲ 위로">
+                  <input name="id" type="hidden" value={lesson.id} />
+                  <input name="direction" type="hidden" value="up" />
+                </ActionForm>
+                <ActionForm action={moveLesson} label="▼ 아래로">
+                  <input name="id" type="hidden" value={lesson.id} />
+                  <input name="direction" type="hidden" value="down" />
+                </ActionForm>
+              </div>
             </div>
             <VideoUpload
               lessonId={lesson.id}

@@ -12,6 +12,7 @@ export function SitePromotions({
     title: string;
     body: string;
     href: string;
+    image?: string;
   }[];
 }) {
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export function SitePromotions({
         .map((i) => (
           <div key={i.id} className="site-notice-banner">
             <Link href={i.href}>
+              {i.image && <img className="banner-image" src={i.image} alt="" />}
               <strong>{i.title}</strong>
               <span>{i.body}</span>
             </Link>
@@ -73,6 +75,9 @@ export function SitePromotions({
           </button>
           <span className="eyebrow">CHAMJOEUN NOTICE</span>
           <h2>{popup.title}</h2>
+          {popup.image && (
+            <img className="popup-image" src={popup.image} alt="" />
+          )}
           <p>{popup.body}</p>
           <Link
             className="button primary"

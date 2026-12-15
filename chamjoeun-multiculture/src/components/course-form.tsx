@@ -1,7 +1,17 @@
 import { ActionForm } from "@/components/form";
 import { saveCourse } from "@/app/admin/actions";
 import type { Course } from "@/lib/data";
-export function CourseForm({ course }: { course?: Course }) {
+import { MediaField } from "@/components/media-field";
+import { query } from "@/lib/db";
+export async function CourseForm({ course }: { course?: Course }) {
+  const instructors = await query<{
+    id: string;
+    name: string;
+    active: boolean;
+  }>(
+    "SELECT id,name,active FROM instructors WHERE active OR id=$1 ORDER BY name",
+    [course?.instructor_id ?? null],
+  );
   return (
     <ActionForm action={saveCourse} label="과정 저장">
       {course && <input name="id" type="hidden" value={course.id} />}
@@ -54,13 +64,30 @@ export function CourseForm({ course }: { course?: Course }) {
         />
       </label>
       <label>
-        강사
+        등록 강사 (강사 메뉴에서 사진·약력 관리)
+        <select name="instructor_id" defaultValue={course?.instructor_id ?? ""}>
+          <option value="">선택 안 함</option>
+          {instructors.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+              {i.active ? "" : " (숨김)"}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        강사명 직접 입력 (등록 강사를 고르면 자동으로 채워집니다)
         <input
           name="instructor"
           maxLength={60}
           defaultValue={course?.instructor}
         />
       </label>
+      <MediaField
+        name="image"
+        label="과정 대표 이미지 (목록 카드·상세 상단, 가로 16:9 권장)"
+        defaultValue={course?.image ?? ""}
+      />
       <div className="split">
         <label>
           수강료 (원)

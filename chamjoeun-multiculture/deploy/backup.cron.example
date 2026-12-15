@@ -1,0 +1,8 @@
+# 운영 서버 crontab 예시 (crontab -e). 서버 시간이 UTC라고 가정합니다.
+# 매일 한국시간 03:00 DB 백업, 7일 보관 (scripts/backup-production.mjs)
+0 18 * * * cd /home/ubuntu/chamjoeun-web && /usr/bin/env BACKUP_DIR=/home/ubuntu/backups/db node --env-file=.env.backup scripts/backup-production.mjs >> /home/ubuntu/backups/backup.log 2>&1
+# 매주 월요일 한국시간 04:00 최신 백업을 검사용 DB에 복원해 확인
+0 19 * * 0 cd /home/ubuntu/chamjoeun-web && /usr/bin/env BACKUP_DIR=/home/ubuntu/backups/db node --env-file=.env.backup scripts/verify-backup-restore.mjs >> /home/ubuntu/backups/restore-check.log 2>&1
+# .env.backup (권한 600): BACKUP_DATABASE_URL=직결 주소, RESTORE_CHECK_DATABASE_URL=검사 전용 빈 DB
+# 서버에 PostgreSQL 클라이언트(pg_dump·pg_restore, 운영 DB와 같은 메이저 버전)가 필요합니다.
+# 백업 폴더는 서버 디스크 외에 R2 등 별도 저장소로 한 부 더 복사하는 것을 권장합니다.

@@ -37,7 +37,7 @@ body:has(.admin-workspace) .site-promotions {
   display: block;
   font-size: 13px;
   font-weight: 500;
-  color: #728197;
+  color: #66748a;
   margin-top: 2px;
 }
 .admin-brand-mark {
@@ -61,7 +61,7 @@ body:has(.admin-workspace) .site-promotions {
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 700;
-  color: #718096;
+  color: #67768b;
 }
 .admin-menu-group a {
   display: flex;
@@ -122,7 +122,7 @@ body:has(.admin-workspace) .site-promotions {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  color: #62748a;
+  color: #607187;
 }
 .admin-user {
   display: flex;
@@ -275,7 +275,7 @@ body:has(.admin-workspace) .site-promotions {
 }
 .admin-page-content .stat-card small {
   font-size: 13px;
-  color: #687b92;
+  color: #64768c;
 }
 .admin-quick-grid {
   display: grid;
@@ -302,7 +302,7 @@ body:has(.admin-workspace) .site-promotions {
   font-size: 15px;
 }
 .admin-quick-link span {
-  color: #687b92;
+  color: #64768c;
   font-size: 13px;
 }
 .admin-empty {
@@ -453,4 +453,38 @@ body:has(.admin-workspace) .site-promotions {
   .admin-workspace * {
     transition: none !important;
   }
+}
+
+/* Media upload field */
+.media-field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.media-field img,
+.media-field video {
+  max-width: 260px;
+  max-height: 160px;
+  object-fit: contain;
+  border: 1px solid #d9dee7;
+  border-radius: 8px;
+  background: #f6f7f9;
+}
+.media-field-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lesson-order-tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lesson-order-tools .form {
+  margin: 0;
+}
+.lesson-order-tools .button {
+  padding: 4px 10px;
+  font-size: 13px;
 }

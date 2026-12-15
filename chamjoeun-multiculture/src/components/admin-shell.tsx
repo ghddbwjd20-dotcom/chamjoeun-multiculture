@@ -20,6 +20,8 @@ import {
   Menu,
   ChevronRight,
   LogOut,
+  Palette,
+  UserRound,
 } from "lucide-react";
 import { logout } from "@/app/auth-actions";
 
@@ -43,6 +45,12 @@ const groups = [
         label: "교육과정·차시",
         description: "교육과정을 등록하고 강사, 커리큘럼과 차시를 관리하세요.",
         icon: GraduationCap,
+      },
+      {
+        href: "/admin/instructors",
+        label: "강사",
+        description: "강사 사진과 약력을 등록하고 교육과정에 연결하세요.",
+        icon: UserRound,
       },
       {
         href: "/admin/videos",
@@ -116,6 +124,13 @@ const groups = [
         label: "화면·디자인 편집",
         description: "화면의 글·사진·섹션 배치와 디자인을 수정하고 공개하세요.",
         icon: Settings,
+      },
+      {
+        href: "/admin/brand",
+        label: "로고·메뉴·대표 영상",
+        description:
+          "로고, 파비콘, 공유 이미지, 메인 영상과 상단·전체·바닥글 메뉴를 바꾸세요.",
+        icon: Palette,
       },
       {
         href: "/admin/settings",

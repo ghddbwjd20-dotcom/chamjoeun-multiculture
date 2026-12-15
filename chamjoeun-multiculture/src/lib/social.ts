@@ -42,8 +42,14 @@ export function socialAuthorization(
     );
     url.searchParams.set("code_challenge_method", "S256");
   }
-  if (provider === "kakao")
-    url.searchParams.set("scope", "profile_nickname,account_email");
+  if (provider === "kakao") {
+    // Enable after the app Owner approves the account_email consent item.
+    const scope =
+      process.env.KAKAO_REQUEST_EMAIL === "true"
+        ? "profile_nickname,account_email"
+        : "profile_nickname";
+    url.searchParams.set("scope", scope);
+  }
   return url;
 }
 export async function socialIdentity(

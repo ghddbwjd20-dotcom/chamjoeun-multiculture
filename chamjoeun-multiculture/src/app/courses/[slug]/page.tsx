@@ -27,6 +27,12 @@ export default async function Page({
     "SELECT id,title,duration_seconds FROM lessons WHERE course_id=$1 ORDER BY position",
     [c.id],
   );
+  const [instructor] = c.instructor_id
+    ? await query<{ name: string; title: string; bio: string; photo: string }>(
+        "SELECT name,title,bio,photo FROM instructors WHERE id=$1 AND active",
+        [c.instructor_id],
+      )
+    : [];
   return (
     <>
       <PageHeading
@@ -36,13 +42,15 @@ export default async function Page({
       />
       <div className="container content detail-grid">
         <div className="prose">
+          {c.image && (
+            <img
+              className="commerce-cover"
+              src={c.image}
+              alt={`${c.title} · ${c.summary}`}
+            />
+          )}
           {c.slug === "korean-culture-reading" && (
             <>
-              <img
-                className="commerce-cover"
-                src="/images/korean-culture-course.svg"
-                alt="한국 문화 읽기 · 예비 한국어교원과 다문화 사회 전문가를 위한 온라인 과정"
-              />
               <section className="commerce-preview">
                 <h2>무료 소개·맛보기</h2>
                 <video
@@ -121,6 +129,25 @@ export default async function Page({
             </ol>
           ) : (
             <p>상세 커리큘럼을 준비하고 있습니다.</p>
+          )}
+          {instructor && (
+            <section className="instructor-profile">
+              <h2>강사 소개</h2>
+              <div>
+                {instructor.photo && (
+                  <img src={instructor.photo} alt={`${instructor.name} 강사`} />
+                )}
+                <div>
+                  <h3>
+                    {instructor.name}
+                    {instructor.title && <small> · {instructor.title}</small>}
+                  </h3>
+                  {instructor.bio && (
+                    <p style={{ whiteSpace: "pre-wrap" }}>{instructor.bio}</p>
+                  )}
+                </div>
+              </div>
+            </section>
           )}
           <h2>수료 안내</h2>
           <p>

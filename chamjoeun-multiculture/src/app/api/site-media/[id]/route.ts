@@ -3,7 +3,7 @@ import { storage, videoBucket } from "@/lib/storage";
 
 // This prefix contains only deliberately public site artwork, never lesson videos.
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -14,25 +14,36 @@ export async function GET(
   )
     return new Response(null, { status: 404 });
   try {
+    // Videos need byte ranges for seeking and Safari playback.
+    const range = request.headers.get("range");
+    const validRange =
+      range && /^bytes=\d*-\d*$/.test(range) ? range : undefined;
     const object = await storage().send(
-      new GetObjectCommand({ Bucket: videoBucket(), Key: `site-media/${id}` }),
+      new GetObjectCommand({
+        Bucket: videoBucket(),
+        Key: `site-media/${id}`,
+        Range: validRange,
+      }),
     );
     if (
       !object.Body ||
-      !["image/jpeg", "image/png", "image/webp"].includes(
+      !["image/jpeg", "image/png", "image/webp", "video/mp4"].includes(
         object.ContentType ?? "",
       )
     )
       return new Response(null, { status: 404 });
+    const headers: Record<string, string> = {
+      "Content-Type": object.ContentType!,
+      "Cache-Control": "public,max-age=31536000,immutable",
+      "X-Content-Type-Options": "nosniff",
+      "Accept-Ranges": "bytes",
+    };
+    if (object.ContentLength !== undefined)
+      headers["Content-Length"] = String(object.ContentLength);
+    if (object.ContentRange) headers["Content-Range"] = object.ContentRange;
     return new Response(
       object.Body.transformToWebStream() as ReadableStream<Uint8Array>,
-      {
-        headers: {
-          "Content-Type": object.ContentType!,
-          "Cache-Control": "public,max-age=31536000,immutable",
-          "X-Content-Type-Options": "nosniff",
-        },
-      },
+      { status: object.ContentRange ? 206 : 200, headers },
     );
   } catch {
     return new Response(null, { status: 404 });

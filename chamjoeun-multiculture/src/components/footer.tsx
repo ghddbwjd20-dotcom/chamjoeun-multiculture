@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { contactSettings } from "@/lib/site-settings";
+import { brandSettings } from "@/lib/brand";
 export async function Footer() {
-  const contact = await contactSettings();
+  const [contact, brand] = await Promise.all([
+    contactSettings(),
+    brandSettings(),
+  ]);
   const phone = contact.phone.replace(/[^+\d]/g, "");
   const mobile = contact.mobile?.replace(/[^+\d]/g, "");
   return (
@@ -9,7 +13,7 @@ export async function Footer() {
       <div className="container footer-grid">
         <div>
           <h2>{contact.legalName || contact.name}</h2>
-          <p>외국인의 안정적인 정착과 교육을 지원하는 전문기관</p>
+          <p>{brand.tagline}</p>
           <p>{contact.address}</p>
           {contact.representative && <p>대표자명 {contact.representative}</p>}
           {contact.businessNumber && (
@@ -45,15 +49,16 @@ export async function Footer() {
           </dl>
         </div>
         <div className="footer-links">
-          <Link href="/business">주요사업</Link>
-          <Link href="/courses">온라인교육</Link>
-          <Link href="/news">기관소식·자료실</Link>
-          <Link href="/contact">사업제휴·교육문의</Link>
+          {brand.footerLinks.map(([label, href]) => (
+            <Link key={`${label}${href}`} href={href}>
+              {label}
+            </Link>
+          ))}
         </div>
       </div>
       <div className="container footer-bottom">
         <div>
-          <span>© 2026 CHAMJOEUN MULTICULTURE.</span>
+          <span>{brand.copyright}</span>
           <p className="visual-notice">
             일부 공간·사물 사진은 사업 이해를 돕기 위한 참고 이미지입니다.
           </p>

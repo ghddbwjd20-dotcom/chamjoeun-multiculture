@@ -45,7 +45,11 @@ const views = [
     tags: ["진도 확인", "이어보기", "수료 현황"],
   },
 ];
-export function LmsShowcase() {
+export function LmsShowcase({
+  film = "/media/institution-film.mp4",
+}: {
+  film?: string;
+}) {
   const [at, setAt] = useState(0),
     [demo, setDemo] = useState(false);
   const v = views[at];
@@ -149,7 +153,7 @@ export function LmsShowcase() {
                     <div className="mini-video">
                       {demo ? (
                         <video
-                          src="/media/institution-film.mp4"
+                          src={film}
                           controls
                           autoPlay
                           playsInline

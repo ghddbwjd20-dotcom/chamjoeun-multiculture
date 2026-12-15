@@ -5,6 +5,12 @@ import { currentUser, rateLimit } from "@/lib/auth";
 import { sniffMime } from "@/lib/attachment-storage";
 import { storage, videoBucket, storageConfigured } from "@/lib/storage";
 
+const maxImage = 5 * 1024 * 1024;
+const maxVideo = 60 * 1024 * 1024;
+// ISO-BMFF: bytes 4..8 are "ftyp" for MP4 files.
+const sniffVideo = (data: Buffer) =>
+  data.subarray(4, 8).toString() === "ftyp" ? "video/mp4" : null;
+
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin || new URL(origin).host !== request.headers.get("host"))
@@ -29,24 +35,34 @@ export async function POST(request: NextRequest) {
       { status: 429 },
     );
   const length = Number(request.headers.get("content-length"));
-  if (!length || length > 5 * 1024 * 1024 + 65536)
+  if (!length || length > maxVideo + 65536)
     return NextResponse.json(
-      { error: "사진은 5MB 이하로 선택해 주세요." },
+      { error: "파일 크기를 확인해 주세요. 사진 5MB, 영상 60MB 이하입니다." },
       { status: 413 },
     );
   try {
     const form = await request.formData();
     const file = form.get("file");
-    if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024)
+    const video = form.get("kind") === "video";
+    const limit = video ? maxVideo : maxImage;
+    if (!(file instanceof File) || !file.size || file.size > limit)
       return NextResponse.json(
-        { error: "사진은 5MB 이하로 선택해 주세요." },
+        {
+          error: video
+            ? "영상은 60MB 이하 MP4로 선택해 주세요."
+            : "사진은 5MB 이하로 선택해 주세요.",
+        },
         { status: 400 },
       );
     const bytes = Buffer.from(await file.arrayBuffer());
-    const mime = sniffMime(bytes);
-    if (!mime?.startsWith("image/"))
+    const mime = video ? sniffVideo(bytes) : sniffMime(bytes);
+    if (video ? mime !== "video/mp4" : !mime?.startsWith("image/"))
       return NextResponse.json(
-        { error: "JPG·PNG·WebP 사진만 사용할 수 있습니다." },
+        {
+          error: video
+            ? "MP4 영상만 사용할 수 있습니다."
+            : "JPG·PNG·WebP 사진만 사용할 수 있습니다.",
+        },
         { status: 400 },
       );
     const id = randomUUID();
@@ -55,7 +71,7 @@ export async function POST(request: NextRequest) {
         Bucket: videoBucket(),
         Key: `site-media/${id}`,
         Body: bytes,
-        ContentType: mime,
+        ContentType: mime!,
         CacheControl: "public,max-age=31536000,immutable",
       }),
     );
