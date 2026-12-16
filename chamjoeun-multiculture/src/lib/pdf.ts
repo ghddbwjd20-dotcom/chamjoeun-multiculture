@@ -10,7 +10,8 @@ async function setup() {
   pdf.registerFontkit(fontkit);
   const font = await pdf.embedFont(
     await readFile(resolve("public/fonts/NanumMyeongjo-Regular.ttf")),
-    { subset: true },
+    // Subsetting this font drops Korean glyphs from the finished PDF.
+    { subset: false },
   );
   return { pdf, font };
 }

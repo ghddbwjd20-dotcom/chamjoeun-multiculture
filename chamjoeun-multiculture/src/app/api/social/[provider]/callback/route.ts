@@ -74,7 +74,10 @@ export async function GET(
       if (existing) {
         // The provider has verified this address and it matches a verified
         // member, so link it and log in instead of asking them to do it.
+        // Naver only returns a contact address without stating that it was
+        // verified, so it never opens an existing account by e-mail alone.
         if (
+          provider !== "naver" &&
           identity.verified &&
           existing.role === "member" &&
           existing.email_verified_at &&

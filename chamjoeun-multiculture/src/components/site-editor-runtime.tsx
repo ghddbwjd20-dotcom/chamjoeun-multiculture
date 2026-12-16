@@ -381,7 +381,10 @@ export function SiteEditorRuntime({
       // for an image right under the pointer before falling back.
       const underPointer = document
         .elementsFromPoint(event.clientX, event.clientY)
-        .find((el) => el.tagName === "IMG");
+        .find(
+          (el) =>
+            el.tagName === "IMG" && Number(getComputedStyle(el).opacity) > 0,
+        );
       const pictured = underPointer
         ? targets.find((t) => t.element === underPointer && t.kind === "image")
         : undefined;
