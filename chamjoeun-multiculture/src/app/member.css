@@ -1,0 +1,383 @@
+/* Member area: my page shell, sign-up completion, password match. */
+.button.small {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-size: 13px;
+  gap: 8px;
+  border-radius: 6px;
+}
+.mypage-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+.mypage-side {
+  position: sticky;
+  top: 110px;
+  border: 1px solid #dfe6ef;
+  border-radius: 14px;
+  background: #fff;
+  padding: 20px 14px 14px;
+}
+.mypage-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 18px;
+  border-bottom: 1px solid #e8edf3;
+  margin-bottom: 12px;
+}
+.mypage-user b {
+  display: block;
+  font-size: 16px;
+  color: #10243a;
+}
+.mypage-user small {
+  display: block;
+  font-size: 12.5px;
+  color: #5d6b7c;
+  word-break: break-all;
+}
+.mypage-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e9f1fb;
+  color: #19578c;
+  font-weight: 800;
+}
+.mypage-menu-group {
+  margin: 6px 0 14px;
+}
+.mypage-menu-group > p {
+  padding: 0 10px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #66758a;
+}
+.mypage-menu-group a,
+.mypage-logout button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 550;
+  color: #364a60;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.mypage-menu-group a:hover,
+.mypage-logout button:hover {
+  background: #f1f5f9;
+  color: #173e63;
+}
+.mypage-menu-group a.is-active {
+  background: #e9f1fb;
+  color: #19578c;
+  font-weight: 750;
+  box-shadow: inset 3px 0 #2463a4;
+}
+.mypage-logout {
+  border-top: 1px solid #e8edf3;
+  margin-top: 6px;
+  padding-top: 8px;
+}
+.mypage-logout button {
+  color: #5d6b7c;
+}
+.mypage-main-head {
+  margin-bottom: 22px;
+}
+.mypage-main-head h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #10243a;
+  margin: 0 0 6px;
+}
+.mypage-main-head p {
+  color: #5d6b7c;
+  font-size: 15px;
+  margin: 0;
+}
+.mypage-card {
+  border: 1px solid #dfe6ef;
+  border-radius: 14px;
+  background: #fff;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.mypage-card h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+.mypage-card .form {
+  max-width: 560px;
+}
+.mypage-hint {
+  font-size: 14px;
+  color: #5d6b7c;
+  margin: 8px 0 20px;
+}
+.mypage-readonly {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  margin: 0;
+  padding: 14px 16px;
+  background: #f5f8fb;
+  border-radius: 10px;
+  max-width: 560px;
+}
+.mypage-readonly dt {
+  font-size: 13px;
+  color: #5d6b7c;
+}
+.mypage-readonly dd {
+  margin: 0;
+  font-weight: 700;
+  color: #10243a;
+}
+.mypage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.mypage-content > .info-card:first-child,
+.mypage-content .stack {
+  margin-top: 0;
+}
+.withdraw-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #364a60;
+}
+.withdraw-panel[open] summary {
+  margin-bottom: 12px;
+}
+.social-connect-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+}
+.social-connect {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.social-connect-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 17px;
+}
+.social-connect.kakao .social-connect-logo {
+  background: #fee500;
+  color: #191600;
+}
+.social-connect.naver .social-connect-logo {
+  background: #03a94d;
+  color: #fff;
+}
+.social-connect.google .social-connect-logo {
+  background: #fff;
+  color: #3b6fd8;
+  border: 1px solid #dadce0;
+}
+.social-connect-name {
+  flex: 1;
+}
+.social-connect-name b {
+  display: block;
+  font-size: 15px;
+}
+.social-connect-name small {
+  font-size: 13px;
+  color: #5d6b7c;
+}
+.social-connect form {
+  margin: 0;
+}
+.social-connect-off {
+  font-size: 13px;
+  color: #66758a;
+}
+@media (max-width: 900px) {
+  .mypage-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 24px;
+  }
+  .mypage-side {
+    position: static;
+    padding: 14px;
+  }
+  .mypage-side nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .mypage-menu-group {
+    display: contents;
+  }
+  .mypage-menu-group > p {
+    display: none;
+  }
+  .mypage-menu-group a {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+    border: 1px solid #e2e8f0;
+  }
+  .mypage-menu-group a.is-active {
+    box-shadow: none;
+    border-color: #9cbde0;
+  }
+  .mypage-card {
+    padding: 20px;
+  }
+}
+
+/* Password confirmation feedback */
+.password-match {
+  min-height: 1.4em;
+  font-weight: 600;
+}
+.password-match.match {
+  color: #11713e;
+}
+.password-match.mismatch {
+  color: #b42318;
+}
+
+/* Sign-up completion */
+.signup-complete {
+  text-align: center;
+  padding: 40px 24px;
+  border: 1px solid #dfe6ef;
+  border-radius: 16px;
+  background: #fff;
+}
+.signup-complete-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #e8f5ee;
+  color: #11713e;
+  margin-bottom: 16px;
+}
+.signup-complete h2 {
+  font-size: 24px;
+  margin: 0 0 12px;
+  color: #10243a;
+}
+.signup-complete p {
+  color: #3d4f63;
+  line-height: 1.7;
+}
+.signup-complete-steps {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 22px 0;
+}
+.signup-complete-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 14px;
+  font-weight: 600;
+}
+.signup-complete-steps span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #173e63;
+  color: #fff;
+  font-size: 12px;
+}
+.signup-complete-note {
+  font-size: 13.5px;
+  color: #5d6b7c !important;
+}
+.signup-complete-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Social quick sign-up */
+.social-quick-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #eef2f7;
+  color: #173e63;
+  margin-bottom: 12px;
+}
+.social-quick-badge.kakao {
+  background: #fee500;
+  color: #191600;
+}
+.social-quick-badge.naver {
+  background: #03a94d;
+  color: #fff;
+}
+.social-quick-email {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 12px 14px;
+  background: #f5f8fb;
+  border-radius: 8px;
+}
+.social-quick-email dt {
+  color: #5d6b7c;
+  font-size: 14px;
+}
+.social-quick-email dd {
+  margin: 0;
+  font-weight: 700;
+}
+.social-quick-agree {
+  padding: 14px;
+  border: 1px solid #dfe6ef;
+  border-radius: 10px;
+}

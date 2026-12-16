@@ -1,13 +1,41 @@
-import { logout } from "@/app/auth-actions";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { PageHeading } from "@/components/page-heading";
+import { MyPageShell, type MyPageKey } from "@/components/mypage-shell";
+import { socialConfig, type SocialProvider } from "@/lib/social";
 import { ActionForm } from "@/components/form";
-import { PasswordInput } from "@/components/password-input";
-import { saveProfile, changePassword, withdraw } from "./actions";
-export default async function Page() {
+import { PasswordInput, PasswordPair } from "@/components/password-input";
+import { saveProfile, changePassword, withdraw, unlinkSocial } from "./actions";
+const providers: { key: SocialProvider; label: string }[] = [
+  { key: "kakao", label: "카카오" },
+  { key: "naver", label: "네이버" },
+  { key: "google", label: "구글" },
+];
+const tabs = {
+  profile: ["회원정보", "이름·연락처와 소식 수신 동의를 관리합니다."],
+  social: [
+    "간편 로그인 연결",
+    "연결해 두면 다음부터 버튼 한 번으로 로그인할 수 있습니다.",
+  ],
+  security: ["비밀번호·탈퇴", "비밀번호를 바꾸거나 회원탈퇴를 진행합니다."],
+  payments: ["결제 내역", "결제·환불 진행 상태와 영수증을 확인합니다."],
+} as const;
+const socialMessages: Record<string, string> = {
+  linked: "간편 로그인을 연결했습니다.",
+  unlinked: "간편 로그인 연결을 해제했습니다.",
+  taken: "이미 다른 회원 계정에 연결된 소셜 계정입니다.",
+  failed: "연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+};
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; social?: string }>;
+}) {
   const user = await requireUser();
+  const sp = await searchParams;
+  const tab = (
+    sp.tab && sp.tab in tabs ? sp.tab : "profile"
+  ) as keyof typeof tabs;
   const [profile] = await query(
     "SELECT name,email,phone,organization,marketing_consent FROM users WHERE id=$1",
     [user.id],
@@ -21,92 +49,150 @@ export default async function Page() {
     [user.id],
   );
   return (
-    <>
-      <PageHeading
-        eyebrow="MY ACCOUNT"
-        title="회원·결제 정보"
-        description="회원정보, 비밀번호와 알림 동의, 결제 내역을 관리합니다."
-      />
-      <div className="container content">
-        <nav className="section-links">
-          <form action={logout}>
-            <button className="text-link">로그아웃</button>
-          </form>
-          <Link href="/notifications">내 알림</Link>
-          <Link href="/classroom">나의 강의실</Link>
-          <a href="#profile">회원정보</a>
-          <a href="#payments">결제내역</a>
-          <Link href="/mypage/refunds">환불 신청·내역</Link>
-          <Link href="/mypage/inquiries">내 문의</Link>
-          <a href="#account-security">계정 관리</a>
-        </nav>
-        <section id="profile" className="detail-section">
-          <div className="split">
-            <div>
-              <h2>회원정보 수정</h2>
-              <p className="detail-lead">
-                이메일은 로그인 아이디입니다. 이름을 변경해도 이미 발급된 문서는
-                발급 당시 정보를 유지합니다.
-              </p>
-              <p style={{ marginTop: 20 }}>로그인 이메일: {profile.email}</p>
-              <div className="social-account-links">
-                <h3>소셜 계정 연결</h3>
-                {["google", "naver", "kakao"].map((p) => (
-                  <a
-                    className="button outline"
-                    key={p}
-                    href={`/api/social/${p}?link=1`}
-                  >
-                    {{ google: "구글", naver: "네이버", kakao: "카카오" }[p]}{" "}
-                    {social.some((s) => s.provider === p) ? "연결됨" : "연결"}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <ActionForm action={saveProfile} label="회원정보 저장">
-              <label>
-                이름
-                <input
-                  name="name"
-                  defaultValue={profile.name}
-                  required
-                  minLength={2}
-                  maxLength={60}
-                />
-              </label>
-              <label>
-                연락처
-                <input
-                  name="phone"
-                  type="tel"
-                  defaultValue={profile.phone}
-                  maxLength={24}
-                />
-              </label>
-              <label>
-                소속·기관
-                <input
-                  name="organization"
-                  defaultValue={profile.organization}
-                  maxLength={100}
-                />
-              </label>
+    <MyPageShell
+      active={tab as MyPageKey}
+      name={profile.name}
+      email={profile.email}
+      title={tabs[tab][0]}
+      description={tabs[tab][1]}
+    >
+      {tab === "profile" && (
+        <div className="mypage-card">
+          <dl className="mypage-readonly">
+            <dt>로그인 이메일</dt>
+            <dd>{profile.email}</dd>
+          </dl>
+          <p className="mypage-hint">
+            이메일은 로그인 아이디라 바꿀 수 없습니다. 이름을 바꿔도 이미 발급된
+            수료증은 발급 당시 이름을 유지합니다.
+          </p>
+          <ActionForm action={saveProfile} label="회원정보 저장">
+            <label>
+              이름
+              <input
+                name="name"
+                defaultValue={profile.name}
+                required
+                minLength={2}
+                maxLength={60}
+              />
+            </label>
+            <label>
+              연락처
+              <input
+                name="phone"
+                type="tel"
+                defaultValue={profile.phone}
+                maxLength={24}
+              />
+            </label>
+            <label>
+              소속·기관
+              <input
+                name="organization"
+                defaultValue={profile.organization}
+                maxLength={100}
+              />
+            </label>
+            <label className="checkbox">
+              <input
+                name="marketing"
+                type="checkbox"
+                defaultChecked={profile.marketing_consent}
+              />
+              <span>
+                교육·사업 소식 이메일 수신에 동의합니다. 해제하면 이후 홍보 발송
+                대상에서 제외됩니다.
+              </span>
+            </label>
+          </ActionForm>
+        </div>
+      )}
+      {tab === "social" && (
+        <div className="mypage-card">
+          {sp.social && socialMessages[sp.social] && (
+            <p
+              className={`alert${["taken", "failed"].includes(sp.social) ? " error" : ""}`}
+              role="status"
+            >
+              {socialMessages[sp.social]}
+            </p>
+          )}
+          <ul className="social-connect-list">
+            {providers.map((p) => {
+              const linked = social.some((s) => s.provider === p.key);
+              const ready = Boolean(socialConfig(p.key));
+              return (
+                <li key={p.key} className={`social-connect ${p.key}`}>
+                  <span className="social-connect-logo" aria-hidden="true">
+                    {p.key === "kakao" ? "K" : p.key === "naver" ? "N" : "G"}
+                  </span>
+                  <span className="social-connect-name">
+                    <b>{p.label}</b>
+                    <small>{linked ? "연결됨" : "연결 안 됨"}</small>
+                  </span>
+                  {linked ? (
+                    <form action={unlinkSocial}>
+                      <input type="hidden" name="provider" value={p.key} />
+                      <button className="button small outline" type="submit">
+                        연결 해제
+                      </button>
+                    </form>
+                  ) : ready ? (
+                    <a
+                      className="button small primary"
+                      href={`/api/social/${p.key}?link=1`}
+                    >
+                      연결하기
+                    </a>
+                  ) : (
+                    <span className="social-connect-off">준비 중</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mypage-hint">
+            연결을 해제해도 이메일과 비밀번호로 로그인할 수 있습니다. 비밀번호를
+            모르면 로그인 화면의 비밀번호 찾기를 이용해 주세요.
+          </p>
+        </div>
+      )}
+      {tab === "security" && (
+        <>
+          <div className="mypage-card">
+            <h2>비밀번호 변경</h2>
+            <p className="mypage-hint">
+              변경하면 다른 기기의 로그인은 모두 종료됩니다.
+            </p>
+            <ActionForm action={changePassword} label="비밀번호 변경">
+              <PasswordInput name="currentPassword" label="현재 비밀번호" />
+              <PasswordPair
+                label="새 비밀번호"
+                confirmLabel="새 비밀번호 확인"
+              />
+            </ActionForm>
+          </div>
+          <details className="mypage-card withdraw-panel">
+            <summary>회원탈퇴</summary>
+            <p>
+              탈퇴하면 로그인과 수강 이용이 중단됩니다. 결제·발급 등 보관이
+              필요한 이력의 처리 정책을 확인한 뒤 진행해 주세요.
+            </p>
+            <ActionForm action={withdraw} label="회원탈퇴">
+              <PasswordInput />
               <label className="checkbox">
-                <input
-                  name="marketing"
-                  type="checkbox"
-                  defaultChecked={profile.marketing_consent}
-                />
+                <input name="confirm" type="checkbox" required />
                 <span>
-                  교육·사업 소식 이메일 수신에 동의합니다. 해제하면 이후 홍보
-                  발송 대상에서 제외됩니다.
+                  탈퇴 시 서비스 이용 중단과 개인정보 처리 안내를 확인했습니다.
                 </span>
               </label>
             </ActionForm>
-          </div>
-        </section>
-        <section className="detail-section" id="payments">
-          <h2>결제 내역</h2>
+          </details>
+        </>
+      )}
+      {tab === "payments" && (
+        <div className="mypage-card">
           {orders.length ? (
             <div className="table-wrap">
               <table>
@@ -175,46 +261,8 @@ export default async function Page() {
           <Link href="/mypage/refunds" className="text-link">
             환불 신청·진행 상태 확인 →
           </Link>
-        </section>
-        <section className="detail-section" id="account-security">
-          <div className="split">
-            <div>
-              <h2>비밀번호 변경</h2>
-              <p className="detail-lead">
-                변경 후 기존 로그인 세션은 종료됩니다. 새 비밀번호로 다시
-                로그인해 주세요.
-              </p>
-            </div>
-            <ActionForm action={changePassword} label="비밀번호 변경">
-              <PasswordInput name="currentPassword" label="현재 비밀번호" />
-              <PasswordInput newPassword showStrength />
-              <PasswordInput
-                name="confirmPassword"
-                label="새 비밀번호 확인"
-                newPassword
-              />
-            </ActionForm>
-          </div>
-        </section>
-        <section className="detail-section">
-          <details className="withdraw-panel">
-            <summary>회원탈퇴 안내</summary>
-            <p>
-              탈퇴하면 로그인과 수강 이용이 중단됩니다. 결제·발급 등 보관이
-              필요한 이력의 처리 정책을 확인한 뒤 진행해 주세요.
-            </p>
-            <ActionForm action={withdraw} label="회원탈퇴">
-              <PasswordInput />
-              <label className="checkbox">
-                <input name="confirm" type="checkbox" required />
-                <span>
-                  탈퇴 시 서비스 이용 중단과 개인정보 처리 안내를 확인했습니다.
-                </span>
-              </label>
-            </ActionForm>
-          </details>
-        </section>
-      </div>
-    </>
+        </div>
+      )}
+    </MyPageShell>
   );
 }

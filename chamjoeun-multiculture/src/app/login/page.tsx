@@ -62,10 +62,12 @@ export default async function Page({
         {social && (
           <p className="alert" style={{ marginBottom: 20 }}>
             {social === "link_required"
-              ? "이미 가입된 이메일입니다. 기존 계정으로 로그인한 뒤 회원정보에서 소셜 계정을 연결해 주세요."
-              : social === "not_configured"
-                ? "선택한 소셜 로그인은 계정 연동 설정을 준비 중입니다. 이메일 로그인을 이용해 주세요."
-                : "소셜 인증을 완료하지 못했습니다. 다시 시도해 주세요."}
+              ? "이미 가입된 이메일입니다. 기존 계정으로 로그인한 뒤 마이페이지의 간편 로그인 연결에서 연결해 주세요."
+              : social === "suspended"
+                ? "이용이 정지된 계정입니다. 기관 문의처로 연락해 주세요."
+                : social === "not_configured"
+                  ? "선택한 소셜 로그인은 계정 연동 설정을 준비 중입니다. 이메일 로그인을 이용해 주세요."
+                  : "소셜 인증을 완료하지 못했습니다. 다시 시도해 주세요."}
           </p>
         )}
         <ActionForm action={login} label="로그인">

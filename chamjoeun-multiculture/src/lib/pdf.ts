@@ -74,6 +74,8 @@ export type DocumentSnapshot = {
   number: string;
   version: number;
   preview: boolean;
+  /** Admin template preview: shows the stamp but marks it as a sample. */
+  sample?: boolean;
   stampPng?: string;
 };
 export async function certificatePdf(data: DocumentSnapshot) {
@@ -156,10 +158,12 @@ export async function certificatePdf(data: DocumentSnapshot) {
     size: 8,
     color: muted,
   });
-  if (data.preview) {
+  if (data.preview || data.sample) {
     center(
       page,
-      "개발 확인용 · 공식 증명서가 아닙니다",
+      data.sample
+        ? "양식 미리보기 · 공식 증명서가 아닙니다"
+        : "개발 확인용 · 공식 증명서가 아닙니다",
       font,
       12,
       115,

@@ -451,15 +451,63 @@ export function SiteEditor({ initial }: { initial: EditorDocument }) {
                     <Color
                       label="글자 색"
                       value={style.color}
+                      current={selected.current?.color}
                       onChange={(color) => styleChange({ color })}
                     />
                     <Color
                       label="배경 색"
                       value={style.backgroundColor}
+                      current={selected.current?.background}
                       onChange={(backgroundColor) =>
                         styleChange({ backgroundColor })
                       }
                     />
+                    {(selected.kind === "section" ||
+                      selected.kind === "layout" ||
+                      style.backgroundImage ||
+                      selected.current?.backgroundImage) && (
+                      <div className="editor-bg-image">
+                        <span>배경 사진</span>
+                        {(style.backgroundImage ??
+                          selected.current?.backgroundImage) && (
+                          <img
+                            className="editor-thumbnail"
+                            src={
+                              style.backgroundImage ??
+                              selected.current?.backgroundImage
+                            }
+                            alt="현재 배경 사진"
+                          />
+                        )}
+                        <label>
+                          {style.backgroundImage ||
+                          selected.current?.backgroundImage
+                            ? "배경 사진 교체"
+                            : "배경 사진 넣기"}{" "}
+                          (JPG·PNG·WebP, 5MB 이하)
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            disabled={busy}
+                            onChange={(e) =>
+                              upload(e.target.files?.[0], (url) =>
+                                styleChange({ backgroundImage: url }),
+                              )
+                            }
+                          />
+                        </label>
+                        {style.backgroundImage && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              styleChange({ backgroundImage: undefined })
+                            }
+                          >
+                            배경 사진 원래대로
+                          </button>
+                        )}
+                      </div>
+                    )}
                     {selected.kind === "section" && (
                       <label>
                         위·아래 여백 (px)
@@ -561,6 +609,7 @@ export function SiteEditor({ initial }: { initial: EditorDocument }) {
                   key={key}
                   label={label}
                   value={config.theme[key]}
+                  current={themeDefaults[key]}
                   onChange={(value) =>
                     change({
                       ...config,
@@ -879,28 +928,45 @@ export function SiteEditor({ initial }: { initial: EditorDocument }) {
   );
 }
 
+// Rendered defaults of the public site's theme variables (globals.css).
+const themeDefaults = {
+  blue: "#356491",
+  navy: "#142d49",
+  ink: "#1c3046",
+  muted: "#616d7b",
+} as const;
 function Color({
   label,
   value,
+  current,
+  fallback = "#ffffff",
   onChange,
 }: {
   label: string;
   value?: string;
+  /** The colour as currently rendered, shown when nothing is set. */
+  current?: string;
+  fallback?: string;
   onChange: (value: string | undefined) => void;
 }) {
+  const shown = value ?? current ?? fallback;
   return (
     <label>
       {label}
       <span className="editor-color">
         <input
           type="color"
-          value={value ?? "#192c43"}
+          value={shown}
           onChange={(e) => onChange(e.target.value)}
         />
-        <span>{value ?? "기본값 유지"}</span>
-        <button type="button" onClick={() => onChange(undefined)}>
-          초기화
-        </button>
+        <span>
+          {value ? value : current ? `${current} (지금 색)` : "기본값 유지"}
+        </span>
+        {value && (
+          <button type="button" onClick={() => onChange(undefined)}>
+            원래대로
+          </button>
+        )}
       </span>
     </label>
   );

@@ -6,11 +6,15 @@ export function PasswordInput({
   label = "비밀번호",
   newPassword = false,
   showStrength = false,
+  onValueChange,
+  children,
 }: {
   name?: string;
   label?: string;
   newPassword?: boolean;
   showStrength?: boolean;
+  onValueChange?: (value: string) => void;
+  children?: React.ReactNode;
 }) {
   const [visible, setVisible] = useState(false),
     [value, setValue] = useState("");
@@ -38,7 +42,10 @@ export function PasswordInput({
           maxLength={128}
           required
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            onValueChange?.(e.target.value);
+          }}
         />
         <button
           type="button"
@@ -62,6 +69,52 @@ export function PasswordInput({
           </small>
         </>
       )}
+      {children}
     </label>
+  );
+}
+/** New password plus confirmation, with a live match / mismatch message. */
+export function PasswordPair({
+  name = "password",
+  confirmName = "confirmPassword",
+  label = "비밀번호",
+  confirmLabel = "비밀번호 확인",
+}: {
+  name?: string;
+  confirmName?: string;
+  label?: string;
+  confirmLabel?: string;
+}) {
+  const [first, setFirst] = useState(""),
+    [second, setSecond] = useState("");
+  const state = !second ? "" : first === second ? "match" : "mismatch";
+  return (
+    <>
+      <PasswordInput
+        name={name}
+        label={label}
+        newPassword
+        showStrength
+        onValueChange={setFirst}
+      />
+      <PasswordInput
+        name={confirmName}
+        label={confirmLabel}
+        newPassword
+        onValueChange={setSecond}
+      >
+        <small
+          className={`password-match ${state}`}
+          aria-live="polite"
+          data-state={state || undefined}
+        >
+          {state === "match"
+            ? "✓ 비밀번호가 일치합니다."
+            : state === "mismatch"
+              ? "✕ 비밀번호가 일치하지 않습니다."
+              : ""}
+        </small>
+      </PasswordInput>
+    </>
   );
 }

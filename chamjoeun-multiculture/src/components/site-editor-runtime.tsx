@@ -18,6 +18,8 @@ export type EditorTarget = {
   alt?: string;
   href?: string;
   canOrder?: boolean;
+  /** Colours and background picture as rendered now, for the editor panel. */
+  current?: { color?: string; background?: string; backgroundImage?: string };
 };
 type Target = EditorTarget & {
   element: HTMLElement;
@@ -43,6 +45,37 @@ function pathOf(node: Element, root: Element): string {
 }
 const blocked =
   "form,button,svg,script,style,video,audio,[data-cms-off],.ref-slide-controls,.ref-card-top,.course-grid,.news-grid,.site-promotions,.contact-widgets";
+function hex(value: string) {
+  const m = value.match(
+    /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/,
+  );
+  if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return undefined;
+  return `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+}
+/** What the element looks like now: own text colour, and the first
+ * non-transparent background found on it or its ancestors. */
+function rendered(element: HTMLElement): EditorTarget["current"] {
+  const own = getComputedStyle(element);
+  let background: string | undefined;
+  let backgroundImage: string | undefined;
+  for (
+    let node: HTMLElement | null = element;
+    node && !background;
+    node = node.parentElement
+  ) {
+    const style = getComputedStyle(node);
+    background = hex(style.backgroundColor);
+    if (node === element && style.backgroundImage.startsWith("url("))
+      backgroundImage = style.backgroundImage
+        .slice(4, -1)
+        .replace(/^["']|["']$/g, "");
+  }
+  return {
+    color: hex(own.color),
+    background: background ?? "#ffffff",
+    backgroundImage,
+  };
+}
 const describe = (target: Target): EditorTarget => {
   const { key, kind, label, shared, text, src, alt, href, canOrder } = target;
   return { key, kind, label, shared, text, src, alt, href, canOrder };
@@ -192,6 +225,18 @@ export function SiteEditorRuntime({
         if (key === "columns") {
           element.classList.add("cms-column-layout");
           element.style.setProperty("--cms-columns", String(value));
+        } else if (key === "backgroundImage") {
+          element.style.setProperty(
+            "background-image",
+            `url("${String(value).replace(/["\\]/g, "")}")`,
+            "important",
+          );
+          element.style.setProperty("background-size", "cover", "important");
+          element.style.setProperty(
+            "background-position",
+            "center",
+            "important",
+          );
         } else
           element.style.setProperty(
             key.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`),
@@ -289,7 +334,10 @@ export function SiteEditorRuntime({
     function choose(t: Target) {
       selectedKey = t.key;
       mark(t.element);
-      send({ type: "cms:select", target: describe(t) });
+      send({
+        type: "cms:select",
+        target: { ...describe(t), current: rendered(t.element) },
+      });
     }
     function click(event: MouseEvent) {
       if (!(event.target instanceof HTMLElement)) return;
@@ -329,8 +377,17 @@ export function SiteEditorRuntime({
           t.element.contains(event.target as Node),
       );
       const exact = candidates.filter((t) => t.element === event.target);
+      // Pictures are often covered by a gradient or caption layer, so look
+      // for an image right under the pointer before falling back.
+      const underPointer = document
+        .elementsFromPoint(event.clientX, event.clientY)
+        .find((el) => el.tagName === "IMG");
+      const pictured = underPointer
+        ? targets.find((t) => t.element === underPointer && t.kind === "image")
+        : undefined;
       const target =
         exact.find((t) => t.kind === "image") ??
+        (exact.some((t) => t.kind === "text") ? undefined : pictured) ??
         exact.find((t) => t.kind === "text") ??
         exact[0] ??
         candidates.at(-1);

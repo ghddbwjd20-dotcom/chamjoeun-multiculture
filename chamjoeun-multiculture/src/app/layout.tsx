@@ -3,6 +3,7 @@ import { Header } from "@/components/header";
 import { ContactWidgets } from "@/components/contact-widgets";
 import { Footer } from "@/components/footer";
 import "./globals.css";
+import "./member.css";
 import "@/components/home-intro.css";
 import { query } from "@/lib/db";
 import { SitePromotions } from "@/components/site-promotions";

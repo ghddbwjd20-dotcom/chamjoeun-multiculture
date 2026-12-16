@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/form";
 import { MediaField } from "@/components/media-field";
 import { query } from "@/lib/db";
+import { Modal } from "@/components/modal";
 import { saveInstructor } from "./actions";
 
 type Instructor = {
@@ -11,6 +12,8 @@ type Instructor = {
   photo: string;
   active: boolean;
   courses: number;
+  course_titles: string[] | null;
+  created_at: Date;
 };
 
 function InstructorForm({ i }: { i?: Instructor }) {
@@ -45,32 +48,92 @@ function InstructorForm({ i }: { i?: Instructor }) {
 
 export default async function Page() {
   const list = await query<Instructor>(
-    "SELECT i.*,(SELECT count(*)::int FROM courses c WHERE c.instructor_id=i.id) courses FROM instructors i ORDER BY i.active DESC,i.name",
+    `SELECT i.*,
+       (SELECT count(*)::int FROM courses c WHERE c.instructor_id=i.id) courses,
+       (SELECT array_agg(c.title ORDER BY c.title) FROM courses c WHERE c.instructor_id=i.id) course_titles
+     FROM instructors i ORDER BY i.active DESC,i.name`,
   );
   return (
     <>
       <h2 className="section-title">강사</h2>
-      <p className="muted">
-        등록한 강사는 교육과정 편집 화면에서 선택할 수 있고, 과정 상세 페이지에
-        사진과 약력이 표시됩니다.
-      </p>
-      <div className="split">
-        <section className="info-card">
-          <h3>새 강사 등록</h3>
+      <div className="admin-toolbar">
+        <p className="muted">
+          등록한 강사는 교육과정 편집에서 선택할 수 있고, 과정 상세 페이지에
+          사진과 약력이 표시됩니다. 이름을 누르면 상세 정보를 볼 수 있습니다.
+        </p>
+        <Modal label="+ 새 강사 등록" title="새 강사 등록">
           <InstructorForm />
-        </section>
-        <div className="stack">
-          {list.map((i) => (
-            <details className="info-card" key={i.id}>
-              <summary>
-                <strong>{i.name}</strong> {i.title && `· ${i.title}`} · 연결
-                과정 {i.courses}개 {!i.active && "· 숨김"}
-              </summary>
-              <InstructorForm i={i} />
-            </details>
-          ))}
-          {!list.length && <p className="muted">등록된 강사가 없습니다.</p>}
-        </div>
+        </Modal>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style={{ width: 64 }}>사진</th>
+              <th>이름</th>
+              <th>직함·소개</th>
+              <th>연결 과정</th>
+              <th>상태</th>
+              <th>등록일</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((i) => (
+              <tr key={i.id}>
+                <td>
+                  {i.photo ? (
+                    <img className="admin-thumb" src={i.photo} alt="" />
+                  ) : (
+                    <span className="admin-thumb" aria-hidden="true" />
+                  )}
+                </td>
+                <td>
+                  <Modal
+                    label={i.name}
+                    title={`강사 정보 · ${i.name}`}
+                    buttonClassName="link-button"
+                    size="large"
+                  >
+                    <dl className="admin-detail-list">
+                      <dt>직함·소개</dt>
+                      <dd>{i.title || "-"}</dd>
+                      <dt>연결 과정</dt>
+                      <dd>
+                        {i.course_titles?.length
+                          ? i.course_titles.join(", ")
+                          : "없음"}
+                      </dd>
+                      <dt>약력</dt>
+                      <dd>{i.bio || "-"}</dd>
+                    </dl>
+                    <h3>정보 수정</h3>
+                    <InstructorForm i={i} />
+                  </Modal>
+                </td>
+                <td>{i.title || "-"}</td>
+                <td>{i.courses}개</td>
+                <td>
+                  <span className={`status-pill${i.active ? "" : " off"}`}>
+                    {i.active ? "사용" : "숨김"}
+                  </span>
+                </td>
+                <td>
+                  {new Date(i.created_at).toLocaleDateString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                  })}
+                </td>
+              </tr>
+            ))}
+            {!list.length && (
+              <tr>
+                <td colSpan={6} className="muted">
+                  등록된 강사가 없습니다. 오른쪽 위 새 강사 등록을 눌러
+                  추가하세요.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </>
   );

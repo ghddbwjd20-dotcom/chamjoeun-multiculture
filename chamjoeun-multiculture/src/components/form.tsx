@@ -1,6 +1,14 @@
 "use client";
 import { useActionState } from "react";
-export type FormState = { error?: string; success?: string; preview?: string };
+import { SignupComplete } from "@/components/signup-complete";
+export type FormState = {
+  error?: string;
+  success?: string;
+  preview?: string;
+  /** "signup" replaces the form with the sign-up completion screen. */
+  done?: "signup";
+  email?: string;
+};
 export function ActionForm({
   action,
   children,
@@ -13,6 +21,8 @@ export function ActionForm({
   className?: string;
 }) {
   const [state, submit, pending] = useActionState(action, {});
+  if (state.done === "signup")
+    return <SignupComplete email={state.email} preview={state.preview} />;
   return (
     <form action={submit} className={`form ${className}`}>
       {children}

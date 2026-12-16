@@ -20,8 +20,7 @@ export async function finishSocialSignup(
         .email()
         .max(254)
         .transform((v) => v.toLowerCase()),
-      terms: z.literal("on"),
-      privacy: z.literal("on"),
+      agree: z.literal("on"),
     })
     .safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "이름, 이메일과 필수 동의를 확인해 주세요." };
@@ -97,13 +96,16 @@ export async function finishSocialSignup(
   if (mailPreview())
     return {
       success: "이메일 인증 후 소셜 로그인으로 이용할 수 있습니다.",
+      done: "signup",
+      email: p.data.email,
       preview: url,
     };
   try {
     await sendEmail(
       p.data.email,
       "참조은다문화 이메일 인증",
-      `인증 링크: ${url}`,
+      `${p.data.name}님, 참조은다문화 회원가입을 환영합니다.\n아래 버튼을 눌러 이메일 인증을 완료하면 소셜 로그인으로 바로 이용할 수 있습니다. 인증 링크는 24시간 동안 유효합니다.`,
+      { label: "이메일 인증하기", url },
     );
   } catch {
     return {
@@ -111,5 +113,9 @@ export async function finishSocialSignup(
         "가입 정보는 저장되었습니다. 로그인 화면에서 인증메일을 다시 요청해 주세요.",
     };
   }
-  return { success: "이메일 인증 후 소셜 로그인으로 이용할 수 있습니다." };
+  return {
+    success: "이메일 인증 후 소셜 로그인으로 이용할 수 있습니다.",
+    done: "signup",
+    email: p.data.email,
+  };
 }

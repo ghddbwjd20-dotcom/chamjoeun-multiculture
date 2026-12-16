@@ -2,6 +2,7 @@ import { sendMemberPasswordReset } from "@/app/auth-recovery";
 import { mailConfigured } from "@/lib/mail";
 import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
+import { Modal } from "@/components/modal";
 import { manualComplete } from "../actions";
 import {
   updateMember,
@@ -125,8 +126,13 @@ export default async function Page({
                 <td>
                   {m.role === "member" && m.email_verified_at ? (
                     resetAvailable ? (
-                      <details>
-                        <summary>비밀번호 재설정 메일</summary>
+                      <Modal
+                        label="재설정 메일"
+                        title={`비밀번호 재설정 메일 · ${m.name}`}
+                        description={`${m.email}로 30분 동안 유효한 재설정 링크를 보냅니다.`}
+                        size="small"
+                        buttonClassName="button outline small"
+                      >
                         <ActionForm
                           action={sendMemberPasswordReset}
                           label="링크 발송"
@@ -137,7 +143,7 @@ export default async function Page({
                             등록 이메일로 발송합니다.
                           </label>
                         </ActionForm>
-                      </details>
+                      </Modal>
                     ) : (
                       <span className="muted">메일 설정 대기</span>
                     )
@@ -219,8 +225,11 @@ export default async function Page({
               })}
             </p>
             {e.status !== "cancelled" && (
-              <details>
-                <summary>기간 연장 · 수강 취소</summary>
+              <Modal
+                label="기간 연장 · 수강 취소"
+                title={`수강 관리 · ${e.name} · ${e.title}`}
+                buttonClassName="button outline small"
+              >
                 <ActionForm action={changeEnrollment} label="기간 연장">
                   <input name="id" type="hidden" value={e.id} />
                   <input name="operation" type="hidden" value="extend" />
@@ -262,7 +271,7 @@ export default async function Page({
                     수강을 즉시 종료합니다. 결제 환불은 별도로 처리합니다.
                   </label>
                 </ActionForm>
-              </details>
+              </Modal>
             )}
             {e.status === "active" && (
               <ActionForm action={manualComplete} label="수동 수료 처리">
@@ -313,8 +322,13 @@ function MemberTools({
 }) {
   const member = m as MemberRow;
   return (
-    <details>
-      <summary>관리</summary>
+    <Modal
+      label="관리"
+      title={`회원 관리 · ${member.name}`}
+      description={member.email}
+      size="large"
+      buttonClassName="button outline small"
+    >
       <ActionForm action={updateMember} label="정보 저장">
         <input type="hidden" name="id" value={member.id} />
         <label>
@@ -417,6 +431,6 @@ function MemberTools({
           </label>
         </ActionForm>
       )}
-    </details>
+    </Modal>
   );
 }

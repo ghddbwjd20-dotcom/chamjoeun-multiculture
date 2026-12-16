@@ -37,6 +37,7 @@ const styles = z
     borderRadius: z.number().int().min(0).max(80).optional(),
     objectFit: z.enum(["cover", "contain"]).optional(),
     columns: z.number().int().min(1).max(4).optional(),
+    backgroundImage: z.string().refine(safeImage).optional(),
   })
   .strict();
 export const elementEditSchema = z

@@ -7,6 +7,7 @@ import { query, transaction } from "@/lib/db";
 import { createSession, digest, rateLimit } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import type { FormState } from "@/components/form";
+import { mailConfigured, sendEmail } from "@/lib/mail";
 const signupSchema = z.object({
   name: z.string().trim().min(2).max(60),
   email: z
@@ -37,7 +38,7 @@ export async function register(
   const preview =
     process.env.NODE_ENV !== "production" &&
     process.env.DEV_EMAIL_PREVIEW === "true";
-  if (!preview && (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM))
+  if (!preview && !mailConfigured())
     return { error: "현재 회원가입 준비 중입니다. 기관에 문의해 주세요." };
   const token = randomBytes(32).toString("hex");
   try {
@@ -75,20 +76,14 @@ export async function register(
     });
     const url = `${process.env.APP_URL ?? "http://localhost:3000"}/verify?token=${token}`;
     if (!preview) {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: process.env.MAIL_FROM,
-          to: email,
-          subject: "참조은다문화 이메일 인증",
-          text: `아래 주소에서 이메일 인증을 완료해 주세요. 24시간 동안 유효합니다.\n${url}`,
-        }),
-      });
-      if (!response.ok) {
+      try {
+        await sendEmail(
+          email,
+          "참조은다문화 이메일 인증",
+          `${name}님, 참조은다문화 회원가입을 환영합니다.\n아래 버튼을 눌러 이메일 인증을 완료하면 바로 로그인할 수 있습니다. 인증 링크는 24시간 동안 유효합니다.\n본인이 가입하지 않았다면 이 메일은 무시하셔도 됩니다.`,
+          { label: "이메일 인증하기", url },
+        );
+      } catch {
         await query(
           "DELETE FROM users WHERE id=$1 AND email_verified_at IS NULL",
           [userId],
@@ -100,6 +95,8 @@ export async function register(
     }
     return {
       success: "이메일 인증 후 로그인할 수 있습니다.",
+      done: "signup",
+      email,
       ...(preview ? { preview: url } : {}),
     };
   } catch (e) {

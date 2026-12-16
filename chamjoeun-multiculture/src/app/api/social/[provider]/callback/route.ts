@@ -42,17 +42,23 @@ export async function GET(
       const current = await currentUser();
       if (!current || current.id !== session.link_user_id)
         return back("invalid");
-      await query(
-        "INSERT INTO social_accounts(provider,provider_user_id,user_id) VALUES($1,$2,$3)",
+      const linked = await query(
+        "INSERT INTO social_accounts(provider,provider_user_id,user_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING user_id",
         [provider, identity.subject, current.id],
       );
-      return NextResponse.redirect(new URL("/mypage", base));
+      return NextResponse.redirect(
+        new URL(
+          `/mypage?tab=social&social=${linked.length ? "linked" : "taken"}`,
+          base,
+        ),
+      );
     }
     const [account] = await query(
       "SELECT u.* FROM social_accounts a JOIN users u ON u.id=a.user_id WHERE a.provider=$1 AND a.provider_user_id=$2 AND u.deleted_at IS NULL",
       [provider, identity.subject],
     );
     if (account) {
+      if (account.suspended_at) return back("suspended");
       if (!account.email_verified_at)
         return NextResponse.redirect(
           new URL("/forgot-password?mode=verify", base),
@@ -62,10 +68,29 @@ export async function GET(
     }
     if (identity.email) {
       const [existing] = await query(
-        "SELECT id FROM users WHERE email=$1 AND deleted_at IS NULL",
+        "SELECT id,role,email_verified_at,suspended_at FROM users WHERE email=$1 AND deleted_at IS NULL",
         [identity.email.toLowerCase()],
       );
-      if (existing) return back("link_required");
+      if (existing) {
+        // The provider has verified this address and it matches a verified
+        // member, so link it and log in instead of asking them to do it.
+        if (
+          identity.verified &&
+          existing.role === "member" &&
+          existing.email_verified_at &&
+          !existing.suspended_at
+        ) {
+          await query(
+            "INSERT INTO social_accounts(provider,provider_user_id,user_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+            [provider, identity.subject, existing.id],
+          );
+          await createSession(existing.id);
+          return NextResponse.redirect(
+            new URL(existing.role === "admin" ? "/admin" : "/classroom", base),
+          );
+        }
+        return back("link_required");
+      }
     }
     const token = randomBytes(32).toString("hex");
     await query(

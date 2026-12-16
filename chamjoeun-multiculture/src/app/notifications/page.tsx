@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { safeInternalHref, channelConfigured } from "@/lib/delivery-policy";
 import { PushPreference } from "@/components/push-preference";
-import { PageHeading } from "@/components/page-heading";
+import { MyPageShell } from "@/components/mypage-shell";
 import { markNotificationsRead } from "./actions";
 export default async function Page({
   searchParams,
@@ -18,20 +18,19 @@ export default async function Page({
     [user.id, (page - 1) * 20],
   );
   return (
-    <>
-      <PageHeading
-        eyebrow="NOTIFICATIONS"
-        title="내 알림"
-        description="수강·결제·문의 답변과 발급 안내를 확인합니다."
-      />
-      <div className="container content">
-        <nav className="section-links">
-          <Link href="/classroom">나의 강의실</Link>
-          <Link href="/mypage">마이페이지</Link>
-          <form action={markNotificationsRead}>
-            <button className="text-link">모두 읽음</button>
-          </form>
-        </nav>
+    <MyPageShell
+      active="notifications"
+      name={user.name}
+      email={user.email}
+      title="내 알림"
+      description="수강·결제·문의 답변과 발급 안내를 확인합니다."
+    >
+      <div className="mypage-content">
+        <form action={markNotificationsRead} className="mypage-toolbar">
+          <button className="button small outline" type="submit">
+            모두 읽음으로 표시
+          </button>
+        </form>
         <PushPreference
           publicKey={
             channelConfigured("push") ? process.env.VAPID_PUBLIC_KEY! : ""
@@ -73,6 +72,6 @@ export default async function Page({
           )}
         </nav>
       </div>
-    </>
+    </MyPageShell>
   );
 }
