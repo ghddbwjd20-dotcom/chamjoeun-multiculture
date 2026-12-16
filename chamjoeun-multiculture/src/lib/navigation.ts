@@ -19,7 +19,7 @@ export const navigation = [
     ],
   },
   {
-    title: "정착·사회통합",
+    title: "이민자 정착·사회통합",
     href: "/support",
     items: [
       ["동포체류지원센터", "/support#settlement"],
@@ -29,7 +29,7 @@ export const navigation = [
     ],
   },
   {
-    title: "온라인교육",
+    title: "온라인강의실(LMS)",
     href: "/courses",
     items: [
       ["교육과정 안내", "/courses"],

@@ -1,4 +1,5 @@
 import { contactSettings } from "@/lib/site-settings";
+import { ProcessSteps } from "@/components/process-steps";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -104,22 +105,15 @@ export default async function Page() {
               </article>
             ))}
           </div>
-          <div className="process-block">
-            <h3>센터 이용 흐름</h3>
-            <ol>
-              {[
-                "전화·온라인 이용문의",
-                "상담 내용과 필요 확인",
-                "담당자 상담·정보 안내",
-                "필요 서비스·기관 연결",
-              ].map((s, i) => (
-                <li key={s}>
-                  <span>0{i + 1}</span>
-                  <strong>{s}</strong>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ProcessSteps
+            title="센터 이용 흐름"
+            steps={[
+              "전화·온라인 이용문의",
+              "상담 내용과 필요 확인",
+              "담당자 상담·정보 안내",
+              "필요 서비스·기관 연결",
+            ]}
+          />
         </section>
         <section className="detail-section" id="kiip">
           <div className="support-program-heading">

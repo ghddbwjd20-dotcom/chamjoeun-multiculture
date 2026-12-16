@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProcessSteps } from "@/components/process-steps";
 import { ArrowUpRight, Check } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
 import { detailedPrograms } from "@/lib/content";
@@ -74,26 +75,19 @@ export default function Page() {
                 </article>
               ))}
             </div>
-            <div className="process-block">
-              <h3>{p.slug === "books" ? "도서납품 상담 흐름" : "이용 안내"}</h3>
-              <ol>
-                {p.steps.map((step, i) => (
-                  <li key={step}>
-                    <span>0{i + 1}</span>
-                    <strong>{step}</strong>
-                  </li>
-                ))}
-              </ol>
-              <p>
-                {p.slug === "qualification"
+            <ProcessSteps
+              title={p.slug === "books" ? "도서납품 상담 흐름" : "이용 안내"}
+              steps={p.steps}
+              note={
+                p.slug === "qualification"
                   ? "개설 여부, 모집 일정, 수강료와 자격 관련 세부 기준은 과정별 안내 또는 상담에서 확인해 주세요."
                   : p.slug === "community"
                     ? "서비스별 이용 대상과 참여 조건이 다를 수 있습니다. 상담을 통해 해당 사업의 이용 절차를 확인해 주세요."
                     : p.slug === "books"
                       ? "도서명·ISBN·수량·희망 납품 장소와 일정을 알려주시면 품목과 공급 조건 확인에 도움이 됩니다."
-                      : "과정별 운영 일정과 참여 방법은 현재 개설 과정 또는 기관 상담에서 확인해 주세요."}
-              </p>
-            </div>
+                      : "과정별 운영 일정과 참여 방법은 현재 개설 과정 또는 기관 상담에서 확인해 주세요."
+              }
+            />
           </section>
         ))}
       </div>

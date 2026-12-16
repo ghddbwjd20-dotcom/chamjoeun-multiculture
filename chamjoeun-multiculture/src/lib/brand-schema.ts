@@ -32,11 +32,12 @@ export const defaultBrand: BrandSettings = {
   heroPoster: "/images/hero-video-poster.jpg",
   institutionFilm: "/media/institution-film.mp4",
   mainLinks: [
+    // 상단 탭은 전체 메뉴(navigation)의 그룹 순서·이름과 같게 둔다.
+    // 협력·문의는 상단 탭 없이 메뉴를 펼쳤을 때 마지막 열에만 표시된다.
     ["기관소개", "/about"],
-    ["사업안내", "/business"],
-    ["동포체류지원센터", "/support#settlement"],
-    ["사회통합프로그램(KIIP)", "/support#kiip"],
-    ["교육과정", "/courses"],
+    ["주요사업", "/business"],
+    ["이민자 정착·사회통합", "/support"],
+    ["온라인강의실(LMS)", "/courses"],
     ["기관소식", "/news"],
   ],
   navigation: defaultNavigation.map((g) => ({

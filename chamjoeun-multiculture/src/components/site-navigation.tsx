@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Menu,
   X,
@@ -18,7 +18,46 @@ export function SiteNavigation({
   navigation: NavGroup[];
 }) {
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<number | null>(null);
   const shell = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const columns = useRef<HTMLDivElement>(null);
+  // 데스크톱에서는 드롭다운 열을 상단 탭과 같은 위치·같은 폭으로 맞춘다.
+  // 상단 탭보다 많은 그룹(예: 협력·문의)은 마지막 탭 오른쪽에 같은 폭으로 이어진다.
+  useLayoutEffect(() => {
+    const align = () => {
+      const bar = nav.current;
+      const box = columns.current;
+      if (!bar || !box) return;
+      const tabs = bar.getBoundingClientRect();
+      if (!open || tabs.width === 0) {
+        box.style.removeProperty("--mega-offset");
+        box.style.removeProperty("--mega-col");
+        box.classList.remove("is-aligned");
+        return;
+      }
+      box.style.setProperty("--mega-col", "0px");
+      box.style.setProperty("--mega-offset", "0px");
+      box.classList.add("is-aligned");
+      const origin = box.getBoundingClientRect().left;
+      const centers = Array.from(bar.children, (tab) => {
+        const r = tab.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+      const col =
+        centers.length > 1
+          ? (centers[centers.length - 1] - centers[0]) / (centers.length - 1)
+          : tabs.width;
+      box.style.setProperty("--mega-col", `${col}px`);
+      box.style.setProperty(
+        "--mega-offset",
+        `${centers[0] - col / 2 - origin}px`,
+      );
+    };
+    align();
+    window.addEventListener("resize", align);
+    return () => window.removeEventListener("resize", align);
+  }, [open, mainLinks.length]);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -30,21 +69,29 @@ export function SiteNavigation({
     <div
       className={`navigation-shell ${open ? "is-open" : ""}`}
       ref={shell}
-      onMouseLeave={() => setOpen(false)}
+      onMouseLeave={() => {
+        setOpen(false);
+        setHovered(null);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
       <nav
         className="desktop-nav"
+        ref={nav}
+        style={{ ["--nav-count" as string]: mainLinks.length }}
         aria-label="주요 메뉴"
         onMouseEnter={() => setOpen(true)}
         onFocus={() => setOpen(true)}
       >
-        {mainLinks.map(([title, href]) => (
+        {mainLinks.map(([title, href], i) => (
           <Link
             href={href}
             key={`${title}${href}`}
+            onMouseEnter={() => setHovered(i)}
+            onFocus={() => setHovered(i)}
+            className={open && hovered === i ? "is-active" : undefined}
             onClick={() => setOpen(false)}
           >
             {title}
@@ -99,9 +146,13 @@ export function SiteNavigation({
               이용 문의 <ArrowUpRight size={16} />
             </Link>
           </div>
-          <div className="mega-columns">
-            {navigation.map((g) => (
-              <section key={g.title}>
+          <div className="mega-columns" ref={columns}>
+            {navigation.map((g, i) => (
+              <section
+                key={g.title}
+                className={hovered === i ? "is-active" : undefined}
+                onMouseEnter={() => setHovered(i)}
+              >
                 <Link
                   href={g.href}
                   className="mega-title"
