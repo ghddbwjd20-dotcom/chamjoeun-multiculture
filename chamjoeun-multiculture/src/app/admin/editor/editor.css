@@ -210,3 +210,14 @@
     min-height: 650px;
   }
 }
+.editor-bg-image {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed #c9d5e3;
+  border-radius: 8px;
+}
+.editor-bg-image > span {
+  font-weight: 700;
+  font-size: 14px;
+}

@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { ActionForm } from "@/components/form";
-import { PasswordInput } from "@/components/password-input";
+import { PasswordPair } from "@/components/password-input";
 import { register } from "@/app/auth-actions";
 export default function Page() {
   return (
@@ -91,12 +91,7 @@ export default function Page() {
             />
             <small>이메일 인증과 계정 안내를 위해 사용합니다.</small>
           </label>
-          <PasswordInput newPassword showStrength />
-          <PasswordInput
-            name="confirmPassword"
-            label="비밀번호 확인"
-            newPassword
-          />
+          <PasswordPair />
           <h3 className="form-section-title">
             추가 정보 <span>선택</span>
           </h3>

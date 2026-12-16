@@ -110,7 +110,9 @@ export async function socialIdentity(
       subject: String(p.response?.id ?? ""),
       email: String(p.response?.email ?? ""),
       name: String(p.response?.name ?? p.response?.nickname ?? ""),
-      verified: false,
+      // A naver.com address is the Naver account itself; other addresses
+      // are contact emails that Naver does not mark as verified.
+      verified: /@naver\.com$/i.test(String(p.response?.email ?? "")),
     };
   return {
     subject: String(p.id ?? ""),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { PageHeading } from "@/components/page-heading";
+import { MyPageShell } from "@/components/mypage-shell";
 
 const pageSize = 10;
 export default async function Page({
@@ -24,17 +24,19 @@ export default async function Page({
   const date = (value: Date) =>
     value.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
   return (
-    <>
-      <PageHeading
-        eyebrow="MY INQUIRIES"
-        title="내 문의"
-        description="로그인한 상태에서 접수한 문의와 기관의 답변을 확인합니다."
-      />
-      <div className="container content">
-        <nav className="section-links">
-          <Link href="/mypage">마이페이지</Link>
-          <Link href="/contact">새 문의 작성</Link>
-        </nav>
+    <MyPageShell
+      active="inquiries"
+      name={user.name}
+      email={user.email}
+      title="내 문의"
+      description="로그인한 상태에서 접수한 문의와 기관의 답변을 확인합니다."
+    >
+      <div className="mypage-content">
+        <div className="mypage-toolbar">
+          <Link className="button small primary" href="/contact">
+            새 문의 작성
+          </Link>
+        </div>
         <div className="stack">
           {inquiries.slice(0, pageSize).map((inquiry) => (
             <section className="info-card" key={inquiry.id}>
@@ -80,6 +82,6 @@ export default async function Page({
           )}
         </nav>
       </div>
-    </>
+    </MyPageShell>
   );
 }

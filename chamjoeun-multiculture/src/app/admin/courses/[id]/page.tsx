@@ -8,6 +8,7 @@ import type { Course } from "@/lib/data";
 import { CourseForm } from "@/components/course-form";
 import { CourseCommerceForm } from "@/components/course-commerce-form";
 import { ActionForm } from "@/components/form";
+import { Modal } from "@/components/modal";
 import {
   addLesson,
   updateLesson,
@@ -43,56 +44,66 @@ export default async function Page({
         <h2 className="section-title">{c.title}</h2>
         <p>과정 정보 저장 → 차시 추가 → MP4 등록 → 재생 확인 후 공개</p>
       </div>
-      <details className="info-card">
-        <summary>과정 정보 수정 · 공개 / 보관</summary>
-        <CourseForm course={c} />
-        <CourseCommerceForm id={c.id} value={c.commerce} />
-        {c.status === "draft" && !lessons.length && (
-          <ActionForm action={deleteDraftCourse} label="작성 중 과정 삭제">
-            <input name="id" type="hidden" value={id} />
-            <label className="checkbox">
-              <input name="confirm" type="checkbox" required />이 과정의 삭제를
-              확인합니다.
-            </label>
-          </ActionForm>
-        )}
-      </details>
-      <section id="lessons" className="info-card">
-        <h3>차시 추가</h3>
-        <p>
-          차시명과 순서를 입력하세요. 영상 길이는 변환할 때 자동으로 입력됩니다.
-        </p>
-        {nextPosition ? (
-          <ActionForm action={addLesson} label="차시 추가">
-            <input name="course_id" type="hidden" value={id} />
-            <div className="split">
-              <label>
-                차시명
-                <input
-                  name="title"
-                  placeholder="예: 1강 과정 소개"
-                  minLength={2}
-                  maxLength={150}
-                  required
-                />
-              </label>
-              <label>
-                순서
-                <input
-                  name="position"
-                  type="number"
-                  min={1}
-                  max={1000}
-                  defaultValue={nextPosition}
-                  required
-                />
-              </label>
-            </div>
-          </ActionForm>
-        ) : (
-          <p>차시를 최대 1,000개까지 등록할 수 있습니다.</p>
-        )}
-      </section>
+      <div className="admin-toolbar">
+        <div className="row-actions">
+          <Modal
+            label="과정 정보 수정 · 공개 / 보관"
+            title={`과정 정보 · ${c.title}`}
+            size="large"
+            buttonClassName="button outline"
+          >
+            <CourseForm course={c} />
+            <CourseCommerceForm id={c.id} value={c.commerce} />
+            {c.status === "draft" && !lessons.length && (
+              <ActionForm action={deleteDraftCourse} label="작성 중 과정 삭제">
+                <input name="id" type="hidden" value={id} />
+                <label className="checkbox">
+                  <input name="confirm" type="checkbox" required />이 과정의
+                  삭제를 확인합니다.
+                </label>
+              </ActionForm>
+            )}
+          </Modal>
+          {nextPosition ? (
+            <Modal
+              label="+ 차시 추가"
+              title="차시 추가"
+              description="차시명과 순서를 입력하세요. 영상 길이는 변환할 때 자동으로 입력됩니다."
+            >
+              <ActionForm action={addLesson} label="차시 추가">
+                <input name="course_id" type="hidden" value={id} />
+                <div className="split">
+                  <label>
+                    차시명
+                    <input
+                      name="title"
+                      placeholder="예: 1강 과정 소개"
+                      minLength={2}
+                      maxLength={150}
+                      required
+                    />
+                  </label>
+                  <label>
+                    순서
+                    <input
+                      name="position"
+                      type="number"
+                      min={1}
+                      max={1000}
+                      defaultValue={nextPosition}
+                      required
+                    />
+                  </label>
+                </div>
+              </ActionForm>
+            </Modal>
+          ) : (
+            <span className="muted">
+              차시는 최대 1,000개까지 등록할 수 있습니다.
+            </span>
+          )}
+        </div>
+      </div>
       <section className="stack">
         <h3>차시 및 영상 {lessons.length}개</h3>
         {lessons.length > 1 && (
@@ -145,8 +156,11 @@ export default async function Page({
               status={lesson.job_status ?? lesson.video_status}
               uploadEnabled={storageReady}
             />
-            <details>
-              <summary>차시 수정 · 삭제</summary>
+            <Modal
+              label="차시 수정 · 삭제"
+              title={`${lesson.position}차시 수정`}
+              buttonClassName="button outline small"
+            >
               <ActionForm action={updateLesson} label="차시 수정 저장">
                 <input name="id" type="hidden" value={lesson.id} />
                 <label>
@@ -178,7 +192,7 @@ export default async function Page({
                   삭제합니다.
                 </label>
               </ActionForm>
-            </details>
+            </Modal>
           </article>
         ))}
       </section>

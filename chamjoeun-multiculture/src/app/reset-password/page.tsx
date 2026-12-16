@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/form";
-import { PasswordInput } from "@/components/password-input";
+import { PasswordPair } from "@/components/password-input";
 import { resetPassword } from "@/app/auth-recovery";
 export default async function Page({
   searchParams,
@@ -15,12 +15,7 @@ export default async function Page({
       <p>변경 후 모든 기존 로그인은 종료됩니다.</p>
       <ActionForm action={resetPassword} label="비밀번호 변경">
         <input type="hidden" name="token" value={token ?? ""} />
-        <PasswordInput newPassword showStrength />
-        <PasswordInput
-          name="confirmPassword"
-          label="비밀번호 확인"
-          newPassword
-        />
+        <PasswordPair />
       </ActionForm>
       <p className="auth-bottom">
         <Link href="/login">로그인하기</Link>

@@ -100,3 +100,16 @@ export async function withdraw(
   (await cookies()).delete("cj_session");
   redirect("/");
 }
+export async function unlinkSocial(form: FormData) {
+  const user = await requireUser();
+  const provider = z
+    .enum(["google", "naver", "kakao"])
+    .safeParse(form.get("provider"));
+  if (!provider.success) redirect("/mypage?tab=social&social=failed");
+  await query("DELETE FROM social_accounts WHERE user_id=$1 AND provider=$2", [
+    user.id,
+    provider.data,
+  ]);
+  revalidatePath("/mypage");
+  redirect("/mypage?tab=social&social=unlinked");
+}

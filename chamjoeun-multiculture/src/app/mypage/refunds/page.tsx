@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
-import { PageHeading } from "@/components/page-heading";
+import { MyPageShell } from "@/components/mypage-shell";
 import { requestRefund } from "./actions";
 export default async function Page() {
   const user = await requireUser();
@@ -15,17 +15,22 @@ export default async function Page() {
     [user.id],
   );
   return (
-    <>
-      <PageHeading
-        eyebrow="REFUND REQUEST"
-        title="환불 신청·처리 내역"
-        description="신청 접수는 자동 환불이 아닙니다. 기관이 수강·결제 내역과 환불 기준을 확인해 처리합니다."
-      />
-      <div className="container content">
-        <Link href="/mypage#payments">← 결제 내역</Link>
-        <p>
-          <Link href="/refund">취소·환불 기준 확인 →</Link>
-        </p>
+    <MyPageShell
+      active="refunds"
+      name={user.name}
+      email={user.email}
+      title="환불 신청·처리 내역"
+      description="신청 접수는 자동 환불이 아닙니다. 기관이 수강·결제 내역과 환불 기준을 확인해 처리합니다."
+    >
+      <div className="mypage-content">
+        <div className="mypage-toolbar">
+          <Link className="button small outline" href="/mypage?tab=payments">
+            결제 내역
+          </Link>
+          <Link className="button small outline" href="/refund">
+            취소·환불 기준
+          </Link>
+        </div>
         {orders.length ? (
           <ActionForm action={requestRefund} label="환불 신청 접수">
             <label>
@@ -88,6 +93,6 @@ export default async function Page() {
           ))}
         </div>
       </div>
-    </>
+    </MyPageShell>
   );
 }

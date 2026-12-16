@@ -1,46 +1,75 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { CourseForm } from "@/components/course-form";
+import { Modal } from "@/components/modal";
+const statusName: Record<string, string> = {
+  published: "공개",
+  draft: "작성 중",
+  archived: "보관",
+};
 export default async function Page() {
-  const courses = await query("SELECT * FROM courses ORDER BY created_at DESC");
+  const courses = await query(
+    "SELECT c.*,(SELECT count(*)::int FROM lessons l WHERE l.course_id=c.id) lesson_count FROM courses c ORDER BY c.created_at DESC",
+  );
   return (
-    <div className="split">
-      <section>
-        <h2 className="section-title">교육과정</h2>
-        {courses.length ? (
-          <div className="stack">
+    <>
+      <h2 className="section-title">교육과정</h2>
+      <div className="admin-toolbar">
+        <p className="muted">
+          과정명을 누르면 과정 정보와 차시·영상을 관리할 수 있습니다.
+        </p>
+        <Modal label="+ 새 과정 등록" title="새 과정 등록" size="large">
+          <CourseForm />
+        </Modal>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>과정명</th>
+              <th>분야</th>
+              <th>수강료</th>
+              <th>차시</th>
+              <th>상태</th>
+              <th>등록일</th>
+            </tr>
+          </thead>
+          <tbody>
             {courses.map((c) => (
-              <Link
-                href={`/admin/courses/${c.id}`}
-                key={c.id}
-                className="info-card"
-              >
-                <span className="badge">
-                  {c.status === "published"
-                    ? "공개"
-                    : c.status === "draft"
-                      ? "작성 중"
-                      : "보관"}
-                </span>
-                <h3 style={{ marginTop: 15 }}>{c.title}</h3>
-                <p>
-                  {c.category} ·{" "}
-                  {c.price ? `${c.price.toLocaleString()}원` : "무료"}
-                </p>
-                <span className="text-link">과정·차시 관리 →</span>
-              </Link>
+              <tr key={c.id}>
+                <td>
+                  <Link className="link-button" href={`/admin/courses/${c.id}`}>
+                    {c.title}
+                  </Link>
+                </td>
+                <td>{c.category}</td>
+                <td>{c.price ? `${c.price.toLocaleString()}원` : "무료"}</td>
+                <td>{c.lesson_count}개</td>
+                <td>
+                  <span
+                    className={`status-pill${c.status === "published" ? "" : " off"}`}
+                  >
+                    {statusName[c.status] ?? c.status}
+                  </span>
+                </td>
+                <td>
+                  {new Date(c.created_at).toLocaleDateString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                  })}
+                </td>
+              </tr>
             ))}
-          </div>
-        ) : (
-          <p className="muted">
-            등록한 과정이 없습니다. 새 과정 등록 양식에서 첫 과정을 등록하세요.
-          </p>
-        )}
-      </section>
-      <section className="info-card">
-        <h2 className="section-title">새 과정 등록</h2>
-        <CourseForm />
-      </section>
-    </div>
+            {!courses.length && (
+              <tr>
+                <td colSpan={6} className="muted">
+                  등록한 과정이 없습니다. 새 과정 등록을 눌러 첫 과정을
+                  만드세요.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
