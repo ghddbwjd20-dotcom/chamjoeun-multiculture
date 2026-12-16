@@ -6,6 +6,7 @@ import { Reveal } from "@/components/reveal";
 import { Partners } from "@/components/partners";
 import { values } from "@/lib/content";
 import { HistoryJourney } from "@/components/history-journey";
+import { MilestoneCarousel } from "@/components/milestone-carousel";
 export default async function Page() {
   const contact = await contactSettings();
   return (
@@ -57,19 +58,7 @@ export default async function Page() {
             <span className="eyebrow">ORGANIZATION AT A GLANCE</span>
             <h2>한눈에 보는 참조은다문화</h2>
           </div>
-          <div className="institution-facts">
-            {[
-              ["2010", "다문화 분야 활동 시작"],
-              ["2013", "독립법인 설립"],
-              ["2014", "인증 사회적기업"],
-              ["2026", "동포체류지원센터 지정"],
-            ].map(([n, t]) => (
-              <div key={n}>
-                <b>{n}</b>
-                <span>{t}</span>
-              </div>
-            ))}
-          </div>
+          <MilestoneCarousel />
           <dl className="facts-list">
             <dt>법인명</dt>
             <dd>참조은다문화 주식회사</dd>

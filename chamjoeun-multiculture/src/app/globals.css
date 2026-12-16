@@ -7807,3 +7807,403 @@ p {
   width: auto;
   border-radius: 4px;
 }
+/* ── 2026-12 수정사항: 상단 탭과 전체 메뉴 열 정렬 (상단 탭이 보이는 폭) ── */
+@media (min-width: 1280px) {
+  .navigation-shell {
+    flex: 1;
+    min-width: 0;
+  }
+  .desktop-nav {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--nav-count, 5), minmax(0, 1fr));
+    gap: 0;
+    width: clamp(560px, calc(100% - 440px), 820px);
+    max-width: none;
+  }
+  .desktop-nav > a {
+    justify-self: center;
+    white-space: nowrap;
+  }
+  .desktop-nav > a.is-active {
+    color: var(--blue);
+  }
+  .desktop-nav > a.is-active:after {
+    transform: scaleX(1);
+  }
+  .mega-menu {
+    left: 50%;
+    right: auto;
+    width: 100vw;
+    transform: translateX(-50%);
+  }
+  .mega-inner {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .mega-intro {
+    display: none;
+  }
+  .mega-columns.is-aligned {
+    grid-template-columns: repeat(auto-fill, var(--mega-col));
+    gap: 0;
+    margin-left: var(--mega-offset);
+    width: max-content;
+    max-width: calc(100vw - var(--mega-offset));
+  }
+  .mega-columns.is-aligned {
+    grid-auto-flow: column;
+    grid-auto-columns: var(--mega-col);
+    grid-template-columns: none;
+  }
+  .mega-columns.is-aligned section {
+    padding: 30px 8px 34px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .mega-columns.is-aligned section.is-active {
+    background: #f6f8fb;
+  }
+  .mega-columns.is-aligned .mega-title {
+    font-size: 16px;
+    white-space: nowrap;
+    font-weight: 700;
+    padding-bottom: 18px;
+    margin-bottom: 10px;
+  }
+  .mega-columns.is-aligned section > a:not(.mega-title) {
+    font-size: 14px;
+    padding: 6px 0;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1360px) {
+  body .site-header .desktop-nav {
+    font-size: 15px;
+    letter-spacing: -0.05em;
+  }
+}
+/* ── 2026-12 수정사항: 기관소개 연표(넘겨보기) ── */
+.milestones {
+  margin: 35px 0 40px;
+}
+.milestones-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.milestones-count {
+  font-size: 13px;
+  color: #7a8794;
+  letter-spacing: 0.04em;
+}
+.milestones-count b {
+  color: #173d60;
+  font-size: 18px;
+  font-weight: 700;
+}
+.milestones-arrows {
+  display: flex;
+  gap: 8px;
+}
+.milestones-arrows button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #c9d4df;
+  background: #fff;
+  color: #173d60;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.milestones-arrows button:hover:not(:disabled) {
+  background: #173d60;
+  color: #fff;
+}
+.milestones-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.milestones-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(100% / 4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #f2f5f8;
+  border-radius: 6px;
+}
+.milestones-track::-webkit-scrollbar {
+  display: none;
+}
+.milestones-track > li {
+  position: relative;
+  scroll-snap-align: start;
+  padding: 34px 28px 32px;
+  border-right: 1px solid #dfe6ed;
+}
+.milestones-track > li:before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #cdd8e3;
+}
+.milestones-dot {
+  position: absolute;
+  top: 35px;
+  left: 28px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #173d60;
+  box-shadow: 0 0 0 4px #f2f5f8;
+}
+.milestones-track strong {
+  display: block;
+  margin-top: 24px;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #173d60;
+  letter-spacing: -0.02em;
+}
+.milestones-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 18px 0 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: #2c597d;
+}
+.milestones-track h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #192c43;
+  line-height: 1.45;
+}
+.milestones-track p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: #4f6072;
+}
+.milestones-progress {
+  height: 3px;
+  margin-top: 14px;
+  background: #e4eaf0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.milestones-progress i {
+  display: block;
+  height: 100%;
+  background: #173d60;
+  transition: width 0.3s;
+}
+@media (max-width: 980px) {
+  .milestones-track {
+    grid-auto-columns: calc(100% / 2);
+  }
+}
+@media (max-width: 640px) {
+  .milestones-track {
+    grid-auto-columns: 82%;
+  }
+  .milestones-track > li {
+    padding: 28px 22px 26px;
+  }
+  .milestones-dot {
+    left: 22px;
+  }
+  .milestones-track strong {
+    font-size: 28px;
+  }
+}
+/* 연혁 목록: 항상 펼쳐 둔 오름차순 목록 */
+.journey-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+}
+.journey-list > li {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 18px 4px;
+  border-bottom: 1px solid #e4e9eb;
+  color: #4f6072;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.journey-list > li b {
+  min-width: 54px;
+  color: #22485a;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .journey-list {
+    grid-template-columns: 1fr;
+  }
+}
+/* ── 2026-12 수정사항: 상세 페이지 상단 여백 축소 ── */
+.page-heading {
+  padding: 36px 0;
+}
+.page-heading h1 {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.page-heading p {
+  font-weight: 500;
+}
+.page-heading-art {
+  height: 124px;
+  transform: scale(0.86);
+}
+@media (max-width: 640px) {
+  .page-heading {
+    padding: 26px 0;
+  }
+  .page-heading-art {
+    height: 86px;
+    transform: none;
+  }
+}
+/* ── 2026-12 수정사항: 상세 페이지 본문 글자 굵게 ── */
+.page-heading ~ .content :is(p, li, dd, dt, td, th, label, blockquote, small) {
+  font-weight: 500;
+}
+.page-heading ~ .content :is(a, button, span, b, strong) {
+  font-weight: 600;
+}
+.page-heading ~ .content .eyebrow {
+  font-weight: 600;
+}
+.page-heading ~ .content :is(h2, h3, h4) {
+  font-weight: 700;
+}
+/* ── 2026-12 수정사항: 이용 안내 01~04 단계 블록 ── */
+.process-block {
+  padding: 28px 30px 26px;
+  margin-top: 32px;
+  border-radius: 6px;
+}
+.process-block > h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  color: #192c43;
+}
+.process-block ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  counter-reset: none;
+}
+.process-block li,
+.process-block li:last-child,
+.process-block li:nth-child(2n) {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px;
+  background: #fff;
+  border: 1px solid #e1e8ef;
+  border-radius: 6px;
+}
+.process-block li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -11px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid #9fb2c4;
+  border-right: 2px solid #9fb2c4;
+  transform: translateY(-50%) rotate(45deg);
+  z-index: 1;
+}
+.process-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e8f0f7;
+  color: #1d4e85;
+}
+.process-block li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.process-block li > div > span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b7aa6;
+  letter-spacing: 0.08em;
+}
+.process-block strong,
+.page-heading ~ .content .process-block strong {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #192c43;
+}
+.process-block > p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 16px 0 0;
+  color: #4f6072;
+}
+@media (max-width: 980px) {
+  .process-block ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .process-block li:nth-child(2n):after {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .process-block {
+    padding: 22px 18px;
+  }
+  .process-block ol {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .process-block li:after {
+    display: none;
+  }
+  .process-block strong,
+  .page-heading ~ .content .process-block strong {
+    font-size: 15px;
+  }
+  .process-icon {
+    width: 42px;
+    height: 42px;
+  }
+}
