@@ -103,7 +103,11 @@ export default async function Page({
                     size="large"
                   >
                     <p className="inquiry-message">{i.message}</p>
-                    <ActionForm action={answerInquiry} label="답변 기록 저장">
+                    <ActionForm
+                      action={answerInquiry}
+                      label="답변 기록 저장"
+                      resetOnSuccess
+                    >
                       <input name="id" type="hidden" value={i.id} />
                       <label>
                         관리자 답변

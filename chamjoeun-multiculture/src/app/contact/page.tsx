@@ -52,7 +52,7 @@ export default async function Page({
             <dd>{contact.address}</dd>
           </dl>
         </div>
-        <ActionForm action={submitInquiry} label="문의 접수하기">
+        <ActionForm action={submitInquiry} label="문의 접수하기" resetOnSuccess>
           <p className="muted">
             {user ? (
               <>

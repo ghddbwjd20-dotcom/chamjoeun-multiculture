@@ -76,7 +76,11 @@ export default async function Page({
         </section>
         <section className="info-card">
           <h3>회원 운영 안내</h3>
-          <ActionForm action={queueServiceNotice} label="운영 안내 예약">
+          <ActionForm
+            action={queueServiceNotice}
+            label="운영 안내 예약"
+            resetOnSuccess
+          >
             <label>
               수신 회원
               <select name="userId" required>

@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * Form field for public site artwork. Uploads to /api/site-media and stores the
@@ -22,6 +22,17 @@ export function MediaField({
   const [value, setValue] = useState(defaultValue);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  // The path lives in React state, so a form reset has to clear it by hand.
+  useEffect(() => {
+    const form = field.current?.form;
+    const clear = () => {
+      setValue(defaultValue);
+      setMessage("");
+    };
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, [defaultValue]);
   async function upload(file: File) {
     const limit = kind === "video" ? 60 : 5;
     if (file.size > limit * 1024 * 1024) {
@@ -59,6 +70,7 @@ export function MediaField({
           <img src={value} alt="" />
         ))}
       <input
+        ref={field}
         id={id}
         name={name}
         value={value}
