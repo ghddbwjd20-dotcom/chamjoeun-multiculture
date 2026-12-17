@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { sendMemberPasswordReset } from "@/app/auth-recovery";
 import { mailConfigured } from "@/lib/mail";
 import { query } from "@/lib/db";
@@ -26,6 +27,7 @@ export default async function Page({
     mq?: string;
   }>;
 }) {
+  await requireAdmin();
   const params = await searchParams;
   const course = z.uuid().safeParse(params.course).success
     ? params.course!

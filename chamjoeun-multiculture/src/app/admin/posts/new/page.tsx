@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/auth";
 import { PostForm } from "@/components/post-form";
-export default function Page() {
+export default async function Page() {
+  await requireAdmin();
   return (
     <section className="editor-form">
       <span className="eyebrow">NEW POST</span>

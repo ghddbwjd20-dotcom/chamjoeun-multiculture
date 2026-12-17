@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { boardCategories, boardCategory } from "@/lib/board";
@@ -6,6 +7,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ category?: string; archived?: string }>;
 }) {
+  await requireAdmin();
   const q = await searchParams;
   const category = boardCategory(q.category);
   const archived = q.archived === "yes";

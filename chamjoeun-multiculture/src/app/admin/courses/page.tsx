@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { CourseForm } from "@/components/course-form";
@@ -8,6 +9,7 @@ const statusName: Record<string, string> = {
   archived: "보관",
 };
 export default async function Page() {
+  await requireAdmin();
   const courses = await query(
     "SELECT c.*,(SELECT count(*)::int FROM lessons l WHERE l.course_id=c.id) lesson_count FROM courses c ORDER BY c.created_at DESC",
   );

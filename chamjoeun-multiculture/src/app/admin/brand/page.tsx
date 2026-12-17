@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { ActionForm } from "@/components/form";
 import { MediaField } from "@/components/media-field";
 import { brandSettings } from "@/lib/brand";
@@ -5,6 +6,7 @@ import { formatLinks, formatNavigation } from "@/lib/brand-schema";
 import { saveBrand } from "./actions";
 
 export default async function Page() {
+  await requireAdmin();
   const b = await brandSettings();
   return (
     <>

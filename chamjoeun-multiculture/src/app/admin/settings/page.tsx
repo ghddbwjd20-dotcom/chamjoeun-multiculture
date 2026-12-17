@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { contactSettings } from "@/lib/site-settings";
 import { ActionForm } from "@/components/form";
@@ -81,6 +82,7 @@ function PromotionFields({ p }: { p?: Promotion }) {
   );
 }
 export default async function Page() {
+  await requireAdmin();
   const c = await contactSettings();
   const promotions = await query<Promotion>(
     "SELECT * FROM site_promotions ORDER BY starts_at DESC LIMIT 50",

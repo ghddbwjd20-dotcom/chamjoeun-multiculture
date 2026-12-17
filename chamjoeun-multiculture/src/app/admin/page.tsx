@@ -1,7 +1,9 @@
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import Link from "next/link";
 import { GraduationCap, Video, Newspaper, MessageSquare } from "lucide-react";
 export default async function Page() {
+  await requireAdmin();
   const [s] = await query(
     `SELECT (SELECT count(*) FROM users) members,(SELECT count(*) FROM courses) courses,(SELECT count(*) FROM enrollments WHERE status<>'cancelled') enrollments,(SELECT count(*) FROM inquiries WHERE status='received') inquiries`,
   );

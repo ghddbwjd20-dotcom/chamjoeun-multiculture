@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
 import { Modal } from "@/components/modal";
 import { saveTemplate, issueQualification, revokeDocument } from "./actions";
 export default async function Page() {
+  await requireAdmin();
   const templates = await query(
     "SELECT * FROM document_templates ORDER BY kind",
   );

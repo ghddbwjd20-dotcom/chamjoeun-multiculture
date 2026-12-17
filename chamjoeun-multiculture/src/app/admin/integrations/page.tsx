@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import {
   channelConfigured,
@@ -8,6 +9,7 @@ import { storageConfigured } from "@/lib/storage";
 import { paymentConfiguration } from "@/lib/commerce-schema";
 
 export default async function Page() {
+  await requireAdmin();
   const workers = await query(
     "SELECT name,last_run_at FROM worker_heartbeats ORDER BY name",
   );

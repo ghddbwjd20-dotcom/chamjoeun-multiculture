@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
 import { refundOrder, reconcileOrder, respondRefund } from "./actions";
@@ -9,6 +10,7 @@ const refundStatusName: Record<string, string> = {
   rejected: "처리 불가 안내",
 };
 export default async function Page() {
+  await requireAdmin();
   const orders = await query(
     "SELECT o.*,u.name,u.email FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 100",
   );

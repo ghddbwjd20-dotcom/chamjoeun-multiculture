@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { ActionForm } from "@/components/form";
 import { MediaField } from "@/components/media-field";
 import { query } from "@/lib/db";
@@ -51,6 +52,7 @@ function InstructorForm({ i }: { i?: Instructor }) {
 }
 
 export default async function Page() {
+  await requireAdmin();
   const list = await query<Instructor>(
     `SELECT i.*,
        (SELECT count(*)::int FROM courses c WHERE c.instructor_id=i.id) courses,

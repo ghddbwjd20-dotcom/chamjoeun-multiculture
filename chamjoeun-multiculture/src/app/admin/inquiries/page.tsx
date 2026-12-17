@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
@@ -9,6 +10,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>;
 }) {
+  await requireAdmin();
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const status = ["received", "answered"].includes(params.status ?? "")

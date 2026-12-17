@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { VideoUpload } from "@/components/video-upload";
 import { storageConfigured } from "@/lib/storage";
@@ -21,6 +22,7 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [c] = await query<Course>("SELECT * FROM courses WHERE id=$1", [id]);

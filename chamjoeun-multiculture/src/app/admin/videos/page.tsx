@@ -1,9 +1,11 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { storageConfigured } from "@/lib/storage";
 import { VideoUpload } from "@/components/video-upload";
 import { AdminStatus } from "@/components/admin-status";
 export default async function Page() {
+  await requireAdmin();
   const list = await query(
     "SELECT l.*,c.title course_title,j.id job_id,j.status job_status,j.stage,j.error FROM lessons l JOIN courses c ON c.id=l.course_id LEFT JOIN LATERAL(SELECT * FROM video_jobs WHERE lesson_id=l.id ORDER BY created_at DESC LIMIT 1) j ON true ORDER BY c.created_at DESC,l.position",
   );
