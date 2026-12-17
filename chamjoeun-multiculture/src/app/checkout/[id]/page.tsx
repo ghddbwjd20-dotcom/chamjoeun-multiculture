@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { contactSettings } from "@/lib/site-settings";
 import { commerceData, paymentConfiguration } from "@/lib/commerce-schema";
-import { courseSaleReadiness } from "@/lib/commerce";
+import { courseSaleReadiness, canReviewTestCheckout } from "@/lib/commerce";
 import { CheckoutButton } from "@/components/checkout-button";
 import { RefundPolicy } from "@/components/refund-policy";
 import { PageHeading } from "@/components/page-heading";
@@ -14,7 +14,7 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireUser();
+  const user = await requireUser();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [course] = await query(
@@ -25,7 +25,8 @@ export default async function Page({
   const c = commerceData(course.commerce),
     seller = await contactSettings(),
     payments = paymentConfiguration(),
-    ready = await courseSaleReadiness(id, course.commerce);
+    ready = await courseSaleReadiness(id, course.commerce),
+    reviewTest = !ready.enabled && (await canReviewTestCheckout(user));
   return (
     <>
       <PageHeading
@@ -79,11 +80,18 @@ export default async function Page({
               테스트 결제 환경입니다. 실제 대금이 청구되지 않습니다.
             </p>
           )}
+          {reviewTest && (
+            <p className="alert" role="status">
+              심사용 테스트 결제: 관리자·심사 계정에만 열려 있습니다. 일반
+              회원에게는 &quot;{ready.reason}&quot; 안내가 표시되고 결제할 수
+              없습니다.
+            </p>
+          )}
           <CheckoutButton
             courseId={id}
             amount={course.price}
             disabledReason={
-              !ready.enabled
+              !ready.enabled && !reviewTest
                 ? ready.reason
                 : !payments.configured
                   ? "결제 서비스 연결 준비 중입니다. 아직 결제할 수 없습니다."

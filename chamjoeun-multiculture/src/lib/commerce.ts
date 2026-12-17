@@ -1,6 +1,6 @@
 import "server-only";
 import { query } from "@/lib/db";
-import { commerceData } from "@/lib/commerce-schema";
+import { commerceData, paymentConfiguration } from "@/lib/commerce-schema";
 export async function courseSaleReadiness(id: string, value: unknown) {
   const c = commerceData(value);
   const [s] = await query(
@@ -21,4 +21,21 @@ export async function courseSaleReadiness(id: string, value: unknown) {
         ? "본강의 준비가 끝난 뒤 수강신청이 열립니다."
         : "",
   };
+}
+/**
+ * PG review: with Toss *test* keys, admins and review accounts may open the
+ * test payment window even before the course is ready for sale. Live keys
+ * and every other member keep the full readiness check.
+ */
+export async function canReviewTestCheckout(user: {
+  id: string;
+  role: string;
+}) {
+  if (paymentConfiguration().mode !== "test") return false;
+  if (user.role === "admin") return true;
+  const [row] = await query(
+    "SELECT 1 FROM users WHERE id=$1 AND review_expires_at IS NOT NULL AND review_expires_at>now()",
+    [user.id],
+  );
+  return !!row;
 }

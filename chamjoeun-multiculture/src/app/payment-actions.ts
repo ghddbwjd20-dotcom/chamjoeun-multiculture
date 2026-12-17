@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { query, transaction } from "@/lib/db";
 import { paymentConfiguration, policyVersion } from "@/lib/commerce-schema";
-import { courseSaleReadiness } from "@/lib/commerce";
+import { courseSaleReadiness, canReviewTestCheckout } from "@/lib/commerce";
 import { contactSettings } from "@/lib/site-settings";
 export async function createCheckout(courseId: string, consent: unknown) {
   const user = await requireUser();
@@ -34,7 +34,8 @@ export async function createCheckout(courseId: string, consent: unknown) {
   if (c.price !== accepted.data.amount)
     return { error: "수강료가 변경되었습니다. 주문서를 새로고침해 주세요." };
   const readiness = await courseSaleReadiness(c.id, c.commerce);
-  if (!readiness.enabled) return { error: readiness.reason };
+  if (!readiness.enabled && !(await canReviewTestCheckout(user)))
+    return { error: readiness.reason };
   const seller = await contactSettings();
   if (
     !seller.businessNumber ||
