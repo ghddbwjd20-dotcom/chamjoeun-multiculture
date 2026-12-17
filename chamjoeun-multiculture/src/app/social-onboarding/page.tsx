@@ -4,19 +4,28 @@ import { query } from "@/lib/db";
 import { digest } from "@/lib/auth";
 import { ActionForm } from "@/components/form";
 import { finishSocialSignup } from "./actions";
+import { SignupComplete } from "@/components/signup-complete";
 const names: Record<string, string> = {
   kakao: "카카오",
   naver: "네이버",
   google: "구글",
 };
 export default async function Page() {
-  const token = (await cookies()).get("cj_social_pending")?.value;
+  const jar = await cookies();
+  const token = jar.get("cj_social_pending")?.value;
+  const done = jar.get("cj_social_done")?.value;
   const [pending] = token
     ? await query(
         "SELECT provider,email,name,email_verified FROM social_pending WHERE token_hash=$1 AND expires_at>now()",
         [digest(token)],
       )
     : [];
+  if (!pending && done)
+    return (
+      <div className="auth-container">
+        <SignupComplete email={done} />
+      </div>
+    );
   if (!pending)
     return (
       <div className="auth-container">

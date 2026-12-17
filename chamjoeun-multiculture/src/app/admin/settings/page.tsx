@@ -2,10 +2,87 @@ import { query } from "@/lib/db";
 import { contactSettings } from "@/lib/site-settings";
 import { ActionForm } from "@/components/form";
 import { MediaField } from "@/components/media-field";
-import { saveContact, savePromotion, hidePromotion } from "./actions";
+import { Modal } from "@/components/modal";
+import {
+  saveContact,
+  savePromotion,
+  updatePromotion,
+  hidePromotion,
+  showPromotion,
+  deletePromotion,
+} from "./actions";
+function kstInput(value: Date | string) {
+  // datetime-local value in Korea time (YYYY-MM-DDTHH:mm)
+  return new Date(new Date(value).getTime() + 9 * 3600 * 1000)
+    .toISOString()
+    .slice(0, 16);
+}
+type Promotion = {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  href: string;
+  starts_at: Date;
+  ends_at: Date;
+  active: boolean;
+  image: string | null;
+};
+function PromotionFields({ p }: { p?: Promotion }) {
+  return (
+    <>
+      <label>
+        유형
+        <select name="kind" defaultValue={p?.kind ?? "banner"}>
+          <option value="banner">안내 배너</option>
+          <option value="popup">팝업</option>
+        </select>
+      </label>
+      <label>
+        제목
+        <input name="title" maxLength={100} required defaultValue={p?.title} />
+      </label>
+      <label>
+        내용
+        <textarea name="body" maxLength={1000} defaultValue={p?.body} />
+      </label>
+      <label>
+        내부 연결 주소
+        <input name="href" defaultValue={p?.href ?? "/news"} required />
+      </label>
+      <MediaField
+        name="image"
+        label="이미지 (선택, 팝업은 본문 위·배너는 제목 앞에 표시)"
+        defaultValue={p?.image ?? ""}
+      />
+      <label>
+        노출 시작 (한국시간)
+        <input
+          name="starts_at"
+          type="datetime-local"
+          required
+          defaultValue={p ? kstInput(p.starts_at) : undefined}
+        />
+      </label>
+      <label>
+        노출 종료 (한국시간)
+        <input
+          name="ends_at"
+          type="datetime-local"
+          required
+          defaultValue={p ? kstInput(p.ends_at) : undefined}
+        />
+      </label>
+      <label className="checkbox">
+        <input name="active" type="checkbox" defaultChecked={p?.active} />
+        <span>지정 기간에 노출</span>
+      </label>
+    </>
+  );
+}
 export default async function Page() {
   const c = await contactSettings();
-  const promotions = await query(
+  const promotions = await query<Promotion>(
     "SELECT * FROM site_promotions ORDER BY starts_at DESC LIMIT 50",
   );
   return (
@@ -79,42 +156,8 @@ export default async function Page() {
         </section>
         <section className="info-card">
           <h3>배너·팝업 등록</h3>
-          <ActionForm action={savePromotion} label="등록">
-            <label>
-              유형
-              <select name="kind">
-                <option value="banner">안내 배너</option>
-                <option value="popup">팝업</option>
-              </select>
-            </label>
-            <label>
-              제목
-              <input name="title" maxLength={100} required />
-            </label>
-            <label>
-              내용
-              <textarea name="body" maxLength={1000} />
-            </label>
-            <label>
-              내부 연결 주소
-              <input name="href" defaultValue="/news" required />
-            </label>
-            <MediaField
-              name="image"
-              label="이미지 (선택, 팝업은 본문 위·배너는 제목 앞에 표시)"
-            />
-            <label>
-              노출 시작 (한국시간)
-              <input name="starts_at" type="datetime-local" required />
-            </label>
-            <label>
-              노출 종료 (한국시간)
-              <input name="ends_at" type="datetime-local" required />
-            </label>
-            <label className="checkbox">
-              <input name="active" type="checkbox" />
-              <span>지정 기간에 노출</span>
-            </label>
+          <ActionForm action={savePromotion} label="등록" resetOnSuccess>
+            <PromotionFields />
           </ActionForm>
         </section>
       </div>
@@ -140,11 +183,34 @@ export default async function Page() {
                 timeZone: "Asia/Seoul",
               })}
             </p>
-            {p.active && (
-              <ActionForm action={hidePromotion} label="노출 중지">
-                <input name="id" type="hidden" value={p.id} />
-              </ActionForm>
-            )}
+            <div className="row-actions">
+              {p.active ? (
+                <ActionForm action={hidePromotion} label="노출 중지" compact>
+                  <input name="id" type="hidden" value={p.id} />
+                </ActionForm>
+              ) : (
+                <ActionForm action={showPromotion} label="다시 켜기" compact>
+                  <input name="id" type="hidden" value={p.id} />
+                </ActionForm>
+              )}
+              <Modal
+                label="수정·삭제"
+                title="배너·팝업 수정"
+                buttonClassName="button outline small"
+              >
+                <ActionForm action={updatePromotion} label="수정 저장">
+                  <input name="id" type="hidden" value={p.id} />
+                  <PromotionFields p={p} />
+                </ActionForm>
+                <ActionForm action={deletePromotion} label="배너·팝업 삭제">
+                  <input name="id" type="hidden" value={p.id} />
+                  <label className="checkbox">
+                    <input name="confirm" type="checkbox" required />
+                    <span>이 배너·팝업을 완전히 삭제합니다.</span>
+                  </label>
+                </ActionForm>
+              </Modal>
+            </div>
           </div>
         ))}
       </div>

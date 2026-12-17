@@ -70,7 +70,7 @@ export default async function Page({
               title="차시 추가"
               description="차시명과 순서를 입력하세요. 영상 길이는 변환할 때 자동으로 입력됩니다."
             >
-              <ActionForm action={addLesson} label="차시 추가">
+              <ActionForm action={addLesson} label="차시 추가" resetOnSuccess>
                 <input name="course_id" type="hidden" value={id} />
                 <div className="split">
                   <label>
@@ -107,7 +107,11 @@ export default async function Page({
       <section className="stack">
         <h3>차시 및 영상 {lessons.length}개</h3>
         {lessons.length > 1 && (
-          <ActionForm action={moveLesson} label="차시 번호 1부터 다시 매기기">
+          <ActionForm
+            action={moveLesson}
+            label="차시 번호 1부터 다시 매기기"
+            compact
+          >
             <input name="id" type="hidden" value={lessons[0].id} />
             <input name="direction" type="hidden" value="renumber" />
           </ActionForm>
@@ -140,11 +144,11 @@ export default async function Page({
                 {lesson.position}. {lesson.title}
               </h4>
               <div className="lesson-order-tools">
-                <ActionForm action={moveLesson} label="▲ 위로">
+                <ActionForm action={moveLesson} label="▲ 위로" compact>
                   <input name="id" type="hidden" value={lesson.id} />
                   <input name="direction" type="hidden" value="up" />
                 </ActionForm>
-                <ActionForm action={moveLesson} label="▼ 아래로">
+                <ActionForm action={moveLesson} label="▼ 아래로" compact>
                   <input name="id" type="hidden" value={lesson.id} />
                   <input name="direction" type="hidden" value="down" />
                 </ActionForm>

@@ -405,6 +405,52 @@ export async function archivePost(
   revalidatePath("/admin/posts");
   return { success: "게시글을 보관했습니다." };
 }
+export async function deletePostPermanently(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await requireAdmin();
+  const id = form.get("id");
+  if (!z.uuid().safeParse(id).success || form.get("confirm") !== "on")
+    return { error: "삭제 확인란을 선택해 주세요." };
+  const result = await transaction(async (c) => {
+    const post = (
+      await c.query(
+        "SELECT title,deleted_at FROM posts WHERE id=$1 FOR UPDATE",
+        [id],
+      )
+    ).rows[0];
+    if (!post) return { error: "이미 삭제된 게시글입니다." };
+    if (!post.deleted_at)
+      return { error: "보관함으로 옮긴 글만 완전히 삭제할 수 있습니다." };
+    const linked = await c.query("SELECT 1 FROM agreements WHERE post_id=$1", [
+      id,
+    ]);
+    if (linked.rows.length)
+      return {
+        error:
+          "업무협약 자료와 연결된 글입니다. 업무협약 자료 메뉴에서 협약을 삭제해 주세요.",
+      };
+    const files = await c.query("SELECT id FROM attachments WHERE post_id=$1", [
+      id,
+    ]);
+    await c.query("DELETE FROM posts WHERE id=$1", [id]);
+    await c.query(
+      "INSERT INTO audit_logs(actor_id,action,entity_id,detail) VALUES($1,'게시글 완전 삭제',$2,$3)",
+      [user.id, id, JSON.stringify({ title: post.title })],
+    );
+    return { files: files.rows.map((f) => f.id as string) };
+  });
+  if ("error" in result) return { error: result.error };
+  const { removeAttachment } = await import("@/lib/attachment-storage");
+  await Promise.all(
+    result.files.map((f) => removeAttachment(f).catch(() => {})),
+  );
+  revalidatePath("/admin/posts");
+  const { redirect } = await import("next/navigation");
+  redirect("/admin/posts?archived=yes");
+  return {};
+}
 export async function restorePost(
   _: FormState,
   form: FormData,
@@ -520,4 +566,30 @@ export async function moveLesson(
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath("/courses/[slug]", "page");
   return { success: "순서를 변경했습니다." };
+}
+export async function deleteInquiry(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await requireAdmin();
+  const id = form.get("id");
+  if (!z.uuid().safeParse(id).success || form.get("confirm") !== "on")
+    return { error: "삭제 확인란을 선택해 주세요." };
+  const removed = await transaction(async (c) => {
+    const r = await c.query(
+      "DELETE FROM inquiries WHERE id=$1 RETURNING subject",
+      [id],
+    );
+    if (!r.rows[0]) return false;
+    await c.query(
+      "INSERT INTO audit_logs(actor_id,action,entity_id,detail) VALUES($1,'문의 삭제',$2,$3)",
+      [user.id, id, JSON.stringify({ subject: r.rows[0].subject })],
+    );
+    return true;
+  });
+  revalidatePath("/admin/inquiries");
+  revalidatePath("/mypage/inquiries");
+  return removed
+    ? { success: "문의를 삭제했습니다." }
+    : { error: "이미 삭제된 문의입니다." };
 }

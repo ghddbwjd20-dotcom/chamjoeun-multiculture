@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { transaction } from "@/lib/db";
 import { commerceData, refundEstimate } from "@/lib/commerce-schema";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
 export async function requestRefund(
   _: FormState,
@@ -57,5 +58,8 @@ export async function requestRefund(
   });
   revalidatePath("/mypage/refunds");
   revalidatePath("/admin/payments");
+  // The order leaves the request form once it is filed, so show the
+  // confirmation on the page itself rather than inside the form.
+  if (result.success) redirect("/mypage/refunds?requested=1");
   return result;
 }

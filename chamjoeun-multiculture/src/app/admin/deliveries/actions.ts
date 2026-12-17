@@ -177,3 +177,59 @@ export async function queueServiceNotice(
       }
     : { error: "회원 또는 해당 브라우저 알림 구독을 확인해 주세요." };
 }
+export async function updateNewsletter(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = z
+    .object({
+      id: z.uuid(),
+      subject: z.string().trim().min(2).max(150),
+      body: z.string().trim().min(10).max(20000),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success)
+    return { error: "제목과 10자 이상의 내용을 입력해 주세요." };
+  const updated = await transaction(async (client) => {
+    const r = await client.query(
+      "UPDATE newsletters SET subject=$1,body=$2 WHERE id=$3 AND status='draft' RETURNING id",
+      [parsed.data.subject, parsed.data.body, parsed.data.id],
+    );
+    if (!r.rows[0]) return false;
+    await client.query(
+      "INSERT INTO audit_logs(actor_id,action,entity_id) VALUES($1,'뉴스레터 초안 수정',$2)",
+      [admin.id, parsed.data.id],
+    );
+    return true;
+  });
+  revalidatePath("/admin/deliveries");
+  return updated
+    ? { success: "초안을 수정했습니다." }
+    : { error: "발송 예약된 뉴스레터는 수정할 수 없습니다." };
+}
+export async function deleteNewsletter(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!z.uuid().safeParse(id).success || form.get("confirm") !== "on")
+    return { error: "삭제 확인란을 선택해 주세요." };
+  const deleted = await transaction(async (client) => {
+    const r = await client.query(
+      "DELETE FROM newsletters n WHERE id=$1 AND status='draft' AND NOT EXISTS(SELECT 1 FROM delivery_jobs j WHERE j.newsletter_id=n.id) RETURNING id",
+      [id],
+    );
+    if (!r.rows[0]) return false;
+    await client.query(
+      "INSERT INTO audit_logs(actor_id,action,entity_id) VALUES($1,'뉴스레터 초안 삭제',$2)",
+      [admin.id, id],
+    );
+    return true;
+  });
+  revalidatePath("/admin/deliveries");
+  return deleted
+    ? { success: "초안을 삭제했습니다." }
+    : { error: "발송 예약·이력이 있는 뉴스레터는 삭제할 수 없습니다." };
+}

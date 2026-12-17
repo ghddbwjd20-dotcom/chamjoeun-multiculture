@@ -2,7 +2,7 @@ import { ActionForm } from "@/components/form";
 import { MediaField } from "@/components/media-field";
 import { query } from "@/lib/db";
 import { Modal } from "@/components/modal";
-import { saveInstructor } from "./actions";
+import { saveInstructor, deleteInstructor } from "./actions";
 
 type Instructor = {
   id: string;
@@ -18,7 +18,11 @@ type Instructor = {
 
 function InstructorForm({ i }: { i?: Instructor }) {
   return (
-    <ActionForm action={saveInstructor} label={i ? "강사 저장" : "강사 등록"}>
+    <ActionForm
+      action={saveInstructor}
+      label={i ? "강사 저장" : "강사 등록"}
+      resetOnSuccess={!i}
+    >
       {i && <input type="hidden" name="id" value={i.id} />}
       <label>
         이름
@@ -108,6 +112,17 @@ export default async function Page() {
                     </dl>
                     <h3>정보 수정</h3>
                     <InstructorForm i={i} />
+                    <h3>강사 삭제</h3>
+                    <ActionForm action={deleteInstructor} label="강사 삭제">
+                      <input type="hidden" name="id" value={i.id} />
+                      <label className="checkbox">
+                        <input name="confirm" type="checkbox" required />
+                        <span>
+                          삭제하면 되돌릴 수 없습니다. 연결된 과정 {i.courses}
+                          개에서 강사 정보가 빠집니다.
+                        </span>
+                      </label>
+                    </ActionForm>
                   </Modal>
                 </td>
                 <td>{i.title || "-"}</td>

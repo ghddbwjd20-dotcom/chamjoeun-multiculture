@@ -1,5 +1,5 @@
 import { query, transaction } from "@/lib/db";
-import { mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { resolve, join } from "node:path";
 export const maxAttachmentSize = 10 * 1024 * 1024;
 export function sniffMime(data: Buffer) {
@@ -64,4 +64,11 @@ export async function readAttachment(id: string) {
   if (process.env.VERCEL || process.env.ATTACHMENT_STORAGE === "database")
     throw new Error("첨부파일을 찾을 수 없습니다.");
   return readFile(filePath(id));
+}
+/** Removes stored bytes for attachments that were deleted with their post. */
+export async function removeAttachment(id: string) {
+  await query("DELETE FROM attachment_files WHERE id=$1", [id]);
+  if (process.env.VERCEL || process.env.ATTACHMENT_STORAGE === "database")
+    return;
+  await rm(filePath(id), { force: true });
 }

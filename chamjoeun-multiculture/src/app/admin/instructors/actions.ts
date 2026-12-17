@@ -50,3 +50,38 @@ export async function saveInstructor(
   revalidatePath("/courses", "layout");
   return { success: "강사 정보를 저장했습니다." };
 }
+
+export async function deleteInstructor(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success || form.get("confirm") !== "on")
+    return { error: "삭제 확인란을 선택해 주세요." };
+  const removed = await transaction(async (c) => {
+    // Linked courses lose the instructor profile and its name.
+    const courses = await c.query(
+      "UPDATE courses SET instructor='',instructor_id=NULL WHERE instructor_id=$1 RETURNING id",
+      [id.data],
+    );
+    const r = await c.query(
+      "DELETE FROM instructors WHERE id=$1 RETURNING name",
+      [id.data],
+    );
+    if (!r.rows[0]) return null;
+    await c.query(
+      "INSERT INTO audit_logs(actor_id,action,entity_id,detail) VALUES($1,'강사 삭제',$2,$3)",
+      [
+        admin.id,
+        id.data,
+        JSON.stringify({ name: r.rows[0].name, courses: courses.rowCount }),
+      ],
+    );
+    return r.rows[0].name as string;
+  });
+  if (!removed) return { error: "이미 삭제된 강사입니다." };
+  revalidatePath("/admin/instructors");
+  revalidatePath("/courses", "layout");
+  return { success: `${removed} 강사를 삭제했습니다.` };
+}

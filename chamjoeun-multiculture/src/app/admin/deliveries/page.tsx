@@ -12,7 +12,10 @@ import {
   scheduleNewsletter,
   manageDelivery,
   queueServiceNotice,
+  updateNewsletter,
+  deleteNewsletter,
 } from "./actions";
+import { Modal } from "@/components/modal";
 export default async function Page({
   searchParams,
 }: {
@@ -60,7 +63,7 @@ export default async function Page({
             현재 이메일 수신 동의·인증 완료 회원 {count.count}명. 초안
             저장만으로 발송하지 않습니다.
           </p>
-          <ActionForm action={saveNewsletter} label="초안 저장">
+          <ActionForm action={saveNewsletter} label="초안 저장" resetOnSuccess>
             <label>
               제목
               <input name="subject" required minLength={2} maxLength={150} />
@@ -148,6 +151,50 @@ export default async function Page({
               <p style={{ whiteSpace: "pre-wrap" }}>{newsletter.body}</p>
             </details>
             <p className="muted">발송 대상 {newsletter.recipients}명</p>
+            {newsletter.status === "draft" && (
+              <div className="row-actions" style={{ marginBottom: 12 }}>
+                <Modal
+                  label="초안 수정·삭제"
+                  title="뉴스레터 초안 수정"
+                  buttonClassName="button outline small"
+                  size="large"
+                >
+                  <ActionForm action={updateNewsletter} label="초안 수정 저장">
+                    <input type="hidden" name="id" value={newsletter.id} />
+                    <label>
+                      제목
+                      <input
+                        name="subject"
+                        defaultValue={newsletter.subject}
+                        required
+                        minLength={2}
+                        maxLength={150}
+                      />
+                    </label>
+                    <label>
+                      내용
+                      <textarea
+                        name="body"
+                        defaultValue={newsletter.body}
+                        rows={10}
+                        required
+                        minLength={10}
+                        maxLength={20000}
+                      />
+                    </label>
+                  </ActionForm>
+                  {!newsletter.recipients && (
+                    <ActionForm action={deleteNewsletter} label="초안 삭제">
+                      <input type="hidden" name="id" value={newsletter.id} />
+                      <label className="checkbox">
+                        <input type="checkbox" name="confirm" required />
+                        <span>이 초안을 삭제합니다.</span>
+                      </label>
+                    </ActionForm>
+                  )}
+                </Modal>
+              </div>
+            )}
             {newsletter.status === "draft" && (
               <ActionForm action={scheduleNewsletter} label="발송 예약">
                 <input type="hidden" name="id" value={newsletter.id} />

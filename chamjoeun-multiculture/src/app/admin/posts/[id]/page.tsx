@@ -5,7 +5,11 @@ import { query } from "@/lib/db";
 import { PostForm } from "@/components/post-form";
 import { AttachmentUploader } from "@/components/attachment-uploader";
 import { ActionForm } from "@/components/form";
-import { archivePost, restorePost } from "@/app/admin/actions";
+import {
+  archivePost,
+  restorePost,
+  deletePostPermanently,
+} from "@/app/admin/actions";
 export default async function Page({
   params,
 }: {
@@ -39,6 +43,17 @@ export default async function Page({
           <ActionForm action={restorePost} label="비공개 상태로 복원">
             <input name="id" type="hidden" value={id} />
           </ActionForm>
+          <div className="archive-panel">
+            <h3>완전 삭제</h3>
+            <p>글과 첨부파일을 영구히 지웁니다. 되돌릴 수 없습니다.</p>
+            <ActionForm action={deletePostPermanently} label="완전 삭제">
+              <input name="id" type="hidden" value={id} />
+              <label className="checkbox">
+                <input name="confirm" type="checkbox" required />
+                <span>이 글과 첨부파일을 영구히 삭제합니다.</span>
+              </label>
+            </ActionForm>
+          </div>
         </>
       ) : (
         <>

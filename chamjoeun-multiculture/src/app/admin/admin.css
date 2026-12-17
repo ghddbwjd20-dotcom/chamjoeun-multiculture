@@ -681,3 +681,55 @@ body:has(.admin-workspace) .site-promotions {
   padding-top: 22px;
   border-top: 1px solid #e5eaf1;
 }
+.form.form-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.form-compact-note {
+  font-size: 13px;
+  color: #11713e;
+}
+.form-compact-note.error {
+  color: #b42318;
+}
+.lesson-order-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.admin-search label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 160px;
+}
+.admin-search label:first-child {
+  flex: 1;
+  min-width: 220px;
+}
+.admin-search .button {
+  min-height: 44px;
+}
+.inquiry-message {
+  white-space: pre-wrap;
+  padding: 14px 16px;
+  background: #f5f8fb;
+  border-radius: 10px;
+  margin: 0 0 18px;
+}

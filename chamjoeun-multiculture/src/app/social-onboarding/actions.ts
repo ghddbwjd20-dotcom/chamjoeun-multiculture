@@ -93,6 +93,16 @@ export async function finishSocialSignup(
     redirect("/classroom");
   }
   const url = `${process.env.APP_URL}/verify?token=${verifyToken}`;
+  // The pending sign-up is gone now, so the page re-renders without it; this
+  // short-lived cookie lets it show the completion screen instead of
+  // "time expired".
+  jar.set("cj_social_done", p.data.email, {
+    httpOnly: true,
+    secure: (process.env.APP_URL ?? "").startsWith("https://"),
+    sameSite: "lax",
+    path: "/social-onboarding",
+    maxAge: 600,
+  });
   if (mailPreview())
     return {
       success: "이메일 인증 후 소셜 로그인으로 이용할 수 있습니다.",

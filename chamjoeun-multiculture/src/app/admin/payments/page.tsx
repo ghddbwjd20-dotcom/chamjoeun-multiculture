@@ -2,6 +2,12 @@ import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
 import { refundOrder, reconcileOrder, respondRefund } from "./actions";
 import { AdminStatus } from "@/components/admin-status";
+const refundStatusName: Record<string, string> = {
+  requested: "접수",
+  reviewing: "확인 중",
+  completed: "환불 완료",
+  rejected: "처리 불가 안내",
+};
 export default async function Page() {
   const orders = await query(
     "SELECT o.*,u.name,u.email FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 100",
@@ -25,8 +31,11 @@ export default async function Page() {
               {r.course_title} · {r.name}
             </h3>
             <p>
-              {r.status} · 수강 시작 {r.started_lessons}/{r.total_lessons}차시 ·
-              예상 {r.estimated_amount.toLocaleString()}원 / 결제{" "}
+              <span className="badge">
+                {refundStatusName[r.status as string] ?? r.status}
+              </span>{" "}
+              · 수강 시작 {r.started_lessons}/{r.total_lessons}차시 · 예상{" "}
+              {r.estimated_amount.toLocaleString()}원 / 결제{" "}
               {r.amount.toLocaleString()}원
             </p>
             <p style={{ whiteSpace: "pre-wrap" }}>{r.reason}</p>
@@ -35,7 +44,12 @@ export default async function Page() {
                 <input type="hidden" name="id" value={r.id} />
                 <label>
                   상태
-                  <select name="status">
+                  <select
+                    name="status"
+                    defaultValue={
+                      r.status === "rejected" ? "rejected" : "reviewing"
+                    }
+                  >
                     <option value="reviewing">확인 중</option>
                     <option value="rejected">처리 불가 안내</option>
                   </select>

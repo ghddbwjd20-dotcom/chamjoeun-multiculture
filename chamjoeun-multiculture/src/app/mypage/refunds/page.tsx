@@ -4,7 +4,12 @@ import { query } from "@/lib/db";
 import { ActionForm } from "@/components/form";
 import { MyPageShell } from "@/components/mypage-shell";
 import { requestRefund } from "./actions";
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ requested?: string }>;
+}) {
+  const { requested } = await searchParams;
   const user = await requireUser();
   const orders = await query(
     "SELECT o.id,o.course_title,o.amount FROM orders o WHERE user_id=$1 AND status='paid' AND NOT EXISTS(SELECT 1 FROM refund_requests r WHERE r.order_id=o.id) ORDER BY created_at DESC",
@@ -31,6 +36,12 @@ export default async function Page() {
             취소·환불 기준
           </Link>
         </div>
+        {requested && (
+          <p className="alert" role="status">
+            환불 신청을 접수했습니다. 기관에서 확인 후 3영업일 이내에
+            처리·안내합니다. 진행 상태는 아래 처리 내역에서 확인할 수 있습니다.
+          </p>
+        )}
         {orders.length ? (
           <ActionForm action={requestRefund} label="환불 신청 접수">
             <label>

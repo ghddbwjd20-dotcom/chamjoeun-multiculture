@@ -3,6 +3,78 @@ import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { formatAgreementDate } from "@/lib/agreements";
 import { Modal } from "@/components/modal";
+import { ActionForm } from "@/components/form";
+import { AgreementUploader } from "@/components/agreement-uploader";
+import {
+  createAgreement,
+  updateAgreement,
+  deleteAgreement,
+  deleteAgreementDocument,
+} from "./actions";
+
+function AgreementFields({
+  a,
+}: {
+  a?: {
+    partner_name: string;
+    signed_on: string;
+    parties: string[];
+    review_status: string;
+    review_note: string;
+  };
+}) {
+  return (
+    <>
+      <label>
+        협약 기관
+        <input
+          name="partner_name"
+          required
+          maxLength={100}
+          defaultValue={a?.partner_name}
+        />
+      </label>
+      <label>
+        협약일 (예: 2026-03-15 또는 2026-03)
+        <input
+          name="signed_on"
+          required
+          pattern="\d{4}-\d{2}(-\d{2})?"
+          placeholder="2026-03-15"
+          defaultValue={a?.signed_on}
+        />
+      </label>
+      <label>
+        협약 당사자 (한 줄에 한 기관)
+        <textarea
+          name="parties"
+          required
+          rows={3}
+          defaultValue={a?.parties.join("\n")}
+        />
+      </label>
+      <label>
+        검수 상태
+        <select
+          name="review_status"
+          defaultValue={a?.review_status ?? "needs_review"}
+        >
+          <option value="needs_review">확인 필요</option>
+          <option value="reviewed">자료 대조 완료</option>
+        </select>
+      </label>
+      <label>
+        검수 메모
+        <textarea
+          name="review_note"
+          rows={2}
+          maxLength={2000}
+          defaultValue={a?.review_note}
+        />
+      </label>
+    </>
+  );
+}
 
 export default async function Page() {
   await requireAdmin();
@@ -17,6 +89,25 @@ export default async function Page() {
         협약명을 누르면 원본·사진 목록과 검수 내용을 볼 수 있습니다. 원본과 행사
         사진은 관리자만 내려받을 수 있습니다.
       </p>
+      <div className="row-actions" style={{ marginTop: 16 }}>
+        <Modal label="업무협약 등록" title="업무협약 등록" size="large">
+          <ActionForm action={createAgreement} label="협약 등록" resetOnSuccess>
+            <label>
+              협약명 (소식 게시판 제목)
+              <input name="title" required maxLength={200} />
+            </label>
+            <AgreementFields />
+            <label>
+              협약서 주요 내용 (한 줄에 한 항목, 선택)
+              <textarea name="scope" rows={4} />
+            </label>
+            <label className="checkbox">
+              <input name="published" type="checkbox" />
+              <span>소식 게시판에 요약 공개</span>
+            </label>
+          </ActionForm>
+        </Modal>
+      </div>
       <div className="table-wrap" style={{ marginTop: 24 }}>
         <table className="agreement-table">
           <thead>
@@ -74,6 +165,7 @@ export default async function Page() {
                                 <th>파일명</th>
                                 <th>크기</th>
                                 <th>내려받기</th>
+                                <th>삭제</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -91,6 +183,27 @@ export default async function Page() {
                                       내려받기
                                     </a>
                                   </td>
+                                  <td>
+                                    <ActionForm
+                                      action={deleteAgreementDocument}
+                                      label="파일 삭제"
+                                      compact
+                                    >
+                                      <input
+                                        type="hidden"
+                                        name="id"
+                                        value={document.id}
+                                      />
+                                      <label className="checkbox">
+                                        <input
+                                          name="confirm"
+                                          type="checkbox"
+                                          required
+                                        />
+                                        <span>삭제 확인</span>
+                                      </label>
+                                    </ActionForm>
+                                  </td>
                                 </tr>
                               ))}
                             </tbody>
@@ -99,6 +212,23 @@ export default async function Page() {
                       ) : (
                         <p className="muted">등록된 파일이 없습니다.</p>
                       )}
+                      <AgreementUploader agreementId={agreement.id} />
+                      <h3 style={{ marginTop: 24 }}>협약·검수 정보 수정</h3>
+                      <ActionForm
+                        action={updateAgreement}
+                        label="검수 정보 저장"
+                      >
+                        <input type="hidden" name="id" value={agreement.id} />
+                        <AgreementFields
+                          a={{
+                            partner_name: agreement.partner_name,
+                            signed_on: agreement.signed_on,
+                            parties: agreement.parties,
+                            review_status: agreement.review_status,
+                            review_note: agreement.review_note,
+                          }}
+                        />
+                      </ActionForm>
                       <div className="row-actions" style={{ marginTop: 16 }}>
                         <Link
                           className="button primary"
@@ -116,6 +246,17 @@ export default async function Page() {
                           </Link>
                         )}
                       </div>
+                      <h3 style={{ marginTop: 24 }}>협약 삭제</h3>
+                      <ActionForm action={deleteAgreement} label="협약 삭제">
+                        <input type="hidden" name="id" value={agreement.id} />
+                        <label className="checkbox">
+                          <input name="confirm" type="checkbox" required />
+                          <span>
+                            협약과 원본·사진 파일을 삭제하고 요약 글은
+                            보관함으로 옮깁니다.
+                          </span>
+                        </label>
+                      </ActionForm>
                     </Modal>
                   </td>
                   <td>{agreement.parties.join(" / ")}</td>
