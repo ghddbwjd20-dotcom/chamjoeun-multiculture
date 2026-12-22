@@ -82,9 +82,7 @@ export default async function Page({
           )}
           {reviewTest && (
             <p className="alert" role="status">
-              심사용 테스트 결제: 관리자·심사 계정에만 열려 있습니다. 일반
-              회원에게는 &quot;{ready.reason}&quot; 안내가 표시되고 결제할 수
-              없습니다.
+              심사용 테스트 결제: 실제 대금이 청구되지 않는 테스트 결제창입니다.
             </p>
           )}
           <CheckoutButton

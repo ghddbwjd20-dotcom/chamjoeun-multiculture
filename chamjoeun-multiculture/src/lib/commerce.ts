@@ -23,19 +23,14 @@ export async function courseSaleReadiness(id: string, value: unknown) {
   };
 }
 /**
- * PG review: with Toss *test* keys, admins and review accounts may open the
- * test payment window even before the course is ready for sale. Live keys
- * and every other member keep the full readiness check.
+ * PG review: with Toss *test* keys (no real charge), any signed-in member may
+ * open the test payment window even before the course is ready for sale.
+ * Live keys keep the full readiness check for everyone.
  */
 export async function canReviewTestCheckout(user: {
   id: string;
   role: string;
 }) {
-  if (paymentConfiguration().mode !== "test") return false;
-  if (user.role === "admin") return true;
-  const [row] = await query(
-    "SELECT 1 FROM users WHERE id=$1 AND review_expires_at IS NOT NULL AND review_expires_at>now()",
-    [user.id],
-  );
-  return !!row;
+  void user;
+  return paymentConfiguration().mode === "test";
 }
