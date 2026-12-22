@@ -8207,3 +8207,17 @@ p {
     height: 42px;
   }
 }
+
+/* Course detail purchase card */
+.course-buy-card { display: flex; flex-direction: column; gap: 18px; }
+.course-buy-card .badge { align-self: flex-start; }
+.info-card.course-buy-card p.course-buy-price { margin: 0 !important; font-size: 30px !important; font-weight: 800; color: #183b5d; letter-spacing: -0.02em; }
+.course-buy-facts { display: grid; grid-template-columns: 72px 1fr; gap: 10px 12px; margin: 0; padding: 16px 0; border-top: 1px solid #e5eaf0; border-bottom: 1px solid #e5eaf0; font-size: 15px; line-height: 1.5; }
+.course-buy-facts dt { color: #6b7785; font-weight: 500; }
+.course-buy-facts dd { margin: 0; color: #1c3046; font-weight: 600; word-break: keep-all; }
+.course-buy-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.course-buy-actions .button,
+.course-buy-actions .form button { width: 100%; justify-content: center; min-height: 52px; font-size: 16px; }
+.course-buy-actions .form { margin: 0; }
+.course-buy-inquiry { align-self: center; color: #1c3046; font-size: 15px; font-weight: 600; text-decoration: none; }
+.course-buy-inquiry:hover { text-decoration: underline; }

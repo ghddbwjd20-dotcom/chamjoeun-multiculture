@@ -78,7 +78,9 @@ export default async function Page({
                   : ""}
               </dd>
               <dt>수강기간</dt>
-              <dd>결제 승인 후 {c.duration_days}일</dd>
+              <dd>
+                {c.price ? "결제 승인 후" : "신청 후"} {c.duration_days}일
+              </dd>
               <dt>교재 안내</dt>
               <dd>{commerce.materials || "별도 교재 안내 없음"}</dd>
               <dt>수료증</dt>
@@ -166,33 +168,35 @@ export default async function Page({
             </>
           )}
         </div>
-        <aside className="info-card">
+        <aside className="info-card course-buy-card">
           <span className="badge">{c.price ? "유료과정" : "무료과정"}</span>
-          <p className="course-price" style={{ margin: "20px 0" }}>
+          <p className="course-buy-price">
             {c.price ? `${c.price.toLocaleString()}원` : "무료"}
           </p>
-          <p>
-            강사: {c.instructor || "안내 준비 중"}
-            <br />
-            수강기간: 결제 승인 후 {c.duration_days}일<br />총{" "}
-            {commerce.plannedLessons || lessons.length}개 차시
-          </p>
-          {c.price > 0 ? (
-            <Link href={`/checkout/${c.id}`} className="button primary">
-              주문서·구매 안내 확인
+          <dl className="course-buy-facts">
+            <dt>강사</dt>
+            <dd>{c.instructor || "안내 준비 중"}</dd>
+            <dt>수강기간</dt>
+            <dd>
+              {c.price ? "결제 승인 후" : "신청 후"} {c.duration_days}일
+            </dd>
+            <dt>구성</dt>
+            <dd>총 {commerce.plannedLessons || lessons.length}개 차시</dd>
+          </dl>
+          <div className="course-buy-actions">
+            {c.price > 0 ? (
+              <Link href={`/checkout/${c.id}`} className="button primary">
+                주문서·구매 안내 확인
+              </Link>
+            ) : (
+              <ActionForm action={enroll} label="무료 수강신청">
+                <input type="hidden" name="courseId" value={c.id} />
+              </ActionForm>
+            )}
+            <Link href="/contact" className="course-buy-inquiry">
+              과정 문의 →
             </Link>
-          ) : (
-            <ActionForm
-              action={enroll}
-              label="무료 수강신청"
-              className="actions"
-            >
-              <input type="hidden" name="courseId" value={c.id} />
-            </ActionForm>
-          )}
-          <Link href="/contact" className="text-link">
-            과정 문의 →
-          </Link>
+          </div>
         </aside>
       </div>
     </>
