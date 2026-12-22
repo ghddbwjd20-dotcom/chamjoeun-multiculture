@@ -25,7 +25,7 @@ export function CheckoutButton({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
-    <div style={{ marginTop: 25 }}>
+    <div className="checkout-actions">
       <fieldset className="purchase-consents">
         <legend>구매 전 확인 (필수)</legend>
         <label className="checkbox">

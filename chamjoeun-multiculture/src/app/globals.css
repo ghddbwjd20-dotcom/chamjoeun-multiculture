@@ -8222,6 +8222,11 @@ p {
 .course-buy-inquiry { align-self: center; color: #1c3046; font-size: 15px; font-weight: 600; text-decoration: none; }
 .course-buy-inquiry:hover { text-decoration: underline; }
 
-.purchase-methods { display: grid; gap: 8px; margin: 16px 0 0; padding: 16px; border: 1px solid #e5eaf0; border-radius: 12px; }
+.checkout-actions { margin-top: 25px; display: flex; flex-direction: column; gap: 0; }
+.purchase-methods { display: grid; gap: 10px; margin: 0 0 24px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 10px; }
+.purchase-methods label.checkbox { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; }
+.purchase-methods input { flex: none; margin: 0; }
+.checkout-actions > .alert { margin: 0 0 16px; }
+.checkout-actions > .button { width: 100%; justify-content: center; min-height: 52px; font-size: 16px; }
 .purchase-methods legend { font-weight: 700; padding: 0 6px; }
 .purchase-methods small { line-height: 1.5; }
