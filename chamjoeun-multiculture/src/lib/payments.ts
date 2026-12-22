@@ -175,6 +175,21 @@ export async function cancelPayment(
     cancelAmount > o.amount - o.refunded_amount
   )
     throw new Error("환불 가능한 잔액을 확인해 주세요.");
+  const current = await toss(`/payments/${encodeURIComponent(o.payment_key)}`);
+  if (current.method === "휴대폰") {
+    if (cancelAmount !== o.amount - o.refunded_amount)
+      throw new Error(
+        "휴대폰 결제는 부분 환불을 할 수 없습니다. 전액 취소하거나 차액은 기관이 별도로 환불해 주세요.",
+      );
+    const month = (value: string | Date) =>
+      new Date(new Date(value).getTime() + 9 * 3600 * 1000)
+        .toISOString()
+        .slice(0, 7);
+    if (current.approvedAt && month(current.approvedAt) !== month(new Date()))
+      throw new Error(
+        "휴대폰 결제는 결제한 달에만 취소할 수 있습니다. 기관이 계좌 등으로 별도 환불해 주세요.",
+      );
+  }
   await query(
     "INSERT INTO refunds(order_id,reason,requested_by,amount) VALUES($1,$2,$3,$4) ON CONFLICT(order_id) DO NOTHING",
     [orderId, reason, actorId, cancelAmount],
