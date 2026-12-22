@@ -210,7 +210,7 @@ export async function cancelPayment(
       "UPDATE refund_requests SET status='completed',response=$2,updated_at=now() WHERE order_id=$1",
       [
         orderId,
-        `${cancelAmount.toLocaleString()}원 환불을 처리했습니다. 카드사 반영에는 추가 시간이 걸릴 수 있습니다.`,
+        `${cancelAmount.toLocaleString()}원 환불을 처리했습니다. 카드사·통신사 반영에는 추가 시간이 걸릴 수 있습니다.`,
       ],
     );
     await c.query(

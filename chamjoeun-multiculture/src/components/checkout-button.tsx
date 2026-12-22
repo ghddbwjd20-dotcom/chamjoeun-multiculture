@@ -21,6 +21,7 @@ export function CheckoutButton({
   const [terms, setTerms] = useState(false),
     [refund, setRefund] = useState(false),
     [digital, setDigital] = useState(false);
+  const [method, setMethod] = useState<"CARD" | "MOBILE_PHONE">("CARD");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
@@ -67,6 +68,35 @@ export function CheckoutButton({
           </span>
         </label>
       </fieldset>
+      <fieldset className="purchase-methods">
+        <legend>결제 수단</legend>
+        <label className="checkbox">
+          <input
+            type="radio"
+            name="payMethod"
+            value="CARD"
+            checked={method === "CARD"}
+            onChange={() => setMethod("CARD")}
+          />
+          <span>신용·체크카드</span>
+        </label>
+        <label className="checkbox">
+          <input
+            type="radio"
+            name="payMethod"
+            value="MOBILE_PHONE"
+            checked={method === "MOBILE_PHONE"}
+            onChange={() => setMethod("MOBILE_PHONE")}
+          />
+          <span>휴대폰 결제</span>
+        </label>
+        {method === "MOBILE_PHONE" && (
+          <small className="muted">
+            휴대폰 결제는 통신사별 월 이용 한도가 있으며, 결제한 달이 지나면
+            결제 취소 대신 별도 환불로 처리됩니다.
+          </small>
+        )}
+      </fieldset>
       {disabledReason && (
         <p className="alert" role="status">
           {disabledReason}
@@ -103,7 +133,7 @@ export function CheckoutButton({
               result.clientKey,
             ).payment({ customerKey: result.customerKey });
             await payment.requestPayment({
-              method: "CARD",
+              method,
               amount: { currency: "KRW", value: result.amount },
               orderId: result.orderId,
               orderName: result.title,
@@ -121,7 +151,9 @@ export function CheckoutButton({
           }
         }}
       >
-        {busy ? "결제 준비 중…" : `${amount.toLocaleString()}원 카드결제`}
+        {busy
+          ? "결제 준비 중…"
+          : `${amount.toLocaleString()}원 ${method === "CARD" ? "카드결제" : "휴대폰결제"}`}
       </button>
       {error && (
         <p className="alert error" role="alert" style={{ marginTop: 15 }}>
