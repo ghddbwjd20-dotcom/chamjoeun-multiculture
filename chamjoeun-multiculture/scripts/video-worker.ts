@@ -310,6 +310,18 @@ async function one() {
 await query(
   "UPDATE video_jobs SET status='queued',stage='recovered' WHERE status='processing' AND updated_at<now()-interval '10 minutes'",
 );
+// Idle polling backs off so the serverless database (Neon) can suspend:
+// 3s right after work, doubling up to WORKER_IDLE_MAX_SECONDS (default 600).
+const idleMaxMs =
+  Math.max(10, Number(process.env.WORKER_IDLE_MAX_SECONDS) || 600) * 1000;
+let idleMs = 3000;
+async function idleWait(worked: boolean, stopped: () => boolean) {
+  idleMs = worked ? 3000 : Math.min(idleMaxMs, idleMs * 2);
+  if (worked) return;
+  const until = Date.now() + idleMs;
+  while (!stopped() && Date.now() < until)
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+}
 let stop = false;
 process.on("SIGINT", () => {
   stop = true;
@@ -320,6 +332,6 @@ process.on("SIGTERM", () => {
 do {
   const worked = await one();
   if (process.argv.includes("--once")) break;
-  if (!worked) await new Promise((r) => setTimeout(r, 3000));
+  await idleWait(worked, () => stop);
 } while (!stop);
 await pool().end();
